@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Active Directory Console — IT Support L1</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Geist:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tabler-icons/3.30.0/iconfont/tabler-icons.min.css"/>
+<style>
+:root{
+  --bg:#0d1117;--bg2:#161b22;--bg3:#21262d;--bg4:#30363d;
+  --border:#30363d;--border2:#484f58;
+  --blue:#388bfd;--blue2:#1f6feb;--blue-dim:#1c2a3a;--blue-glow:rgba(56,139,253,.15);
+  --green:#3fb950;--green-dim:#1a2e1a;
+  --orange:#f0883e;--orange-dim:#2d1f0e;
+  --red:#f85149;--red-dim:#2d1117;
+  --yellow:#d29922;--yellow-dim:#2d250a;
+  --purple:#bc8cff;--purple-dim:#1f1535;
+  --txt:#e6edf3;--txt2:#8b949e;--txt3:#484f58;--txt4:#30363d;
+  --mono:'JetBrains Mono',monospace;
+  --font:'Geist','Inter',sans-serif;
+  --tbh:52px;--tree-w:260px;--detail-w:400px;
+  --r:6px;--rl:10px;
+  --shadow:0 1px 3px rgba(0,0,0,.4);
+  --shadow2:0 8px 24px rgba(0,0,0,.5);
+  --transition:.14s ease;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--txt)}
+body{font-family:var(--font);font-size:13px;-webkit-font-smoothing:antialiased}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:99px}
+::-webkit-scrollbar-thumb:hover{background:#6e7681}
+
+/* ── TOPBAR ── */
+.topbar{position:fixed;top:0;left:0;right:0;height:var(--tbh);background:var(--bg2);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 16px;gap:12px;z-index:200}
+.logo{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.logo-icon{width:32px;height:32px;background:linear-gradient(135deg,#1f6feb,#388bfd);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;color:#fff;font-weight:800;flex-shrink:0}
+.logo-text{font-size:14px;font-weight:700;color:var(--txt);letter-spacing:-.02em}
+.logo-sub{font-size:10px;color:var(--txt3);font-family:var(--mono);margin-top:1px}
+.top-divider{width:1px;height:28px;background:var(--border);flex-shrink:0}
+.domain-badge{display:flex;align-items:center;gap:7px;background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:5px 11px;font-size:12px;font-weight:600;color:var(--txt2)}
+.domain-badge i{color:var(--green);font-size:14px}
+.domain-badge .dc{font-family:var(--mono);color:var(--blue);font-size:11px}
+.top-search{flex:1;max-width:380px;display:flex;align-items:center;gap:8px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);padding:7px 12px;transition:var(--transition)}
+.top-search:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-glow)}
+.top-search i{font-size:14px;color:var(--txt3);flex-shrink:0}
+.top-search input{border:none;background:transparent;color:var(--txt);font-size:13px;outline:none;width:100%;font-family:var(--font)}
+.top-search input::placeholder{color:var(--txt3)}
+.top-actions{display:flex;align-items:center;gap:6px;margin-left:auto}
+.sync-btn{display:flex;align-items:center;gap:7px;padding:6px 13px;background:var(--blue-dim);border:1px solid var(--blue2);border-radius:var(--r);font-size:12px;font-weight:600;color:var(--blue);cursor:pointer;transition:var(--transition);font-family:var(--font)}
+.sync-btn:hover{background:var(--blue2);color:#fff}
+.sync-btn i{font-size:14px}
+.icon-btn{width:32px;height:32px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);cursor:pointer;color:var(--txt2);font-size:16px;display:flex;align-items:center;justify-content:center;transition:var(--transition)}
+.icon-btn:hover{border-color:var(--border2);color:var(--txt)}
+.agent-chip{display:flex;align-items:center;gap:7px;background:var(--bg3);border:1px solid var(--border);border-radius:99px;padding:4px 11px 4px 4px;cursor:pointer}
+.agent-av{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,#f0883e,#d29922);display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:#fff}
+.agent-name{font-size:12px;font-weight:500;color:var(--txt2)}
+
+/* ── LAYOUT ── */
+.app{display:flex;height:calc(100vh - var(--tbh));margin-top:var(--tbh)}
+
+/* ── AD TREE PANEL ── */
+.tree-panel{width:var(--tree-w);flex-shrink:0;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden}
+.tree-hdr{padding:13px 14px 10px;border-bottom:1px solid var(--border)}
+.tree-hdr-title{font-size:11px;font-weight:700;color:var(--txt3);text-transform:uppercase;letter-spacing:.09em;font-family:var(--mono);margin-bottom:9px}
+.view-tabs{display:flex;gap:3px}
+.vtab{padding:5px 9px;font-size:11px;font-weight:500;color:var(--txt3);cursor:pointer;border-radius:5px;transition:var(--transition);border:1px solid transparent;display:flex;align-items:center;gap:4px}
+.vtab:hover{color:var(--txt);background:var(--bg3)}
+.vtab.active{background:var(--blue-dim);border-color:var(--blue2);color:var(--blue)}
+.vtab i{font-size:13px}
+.tree-scroll{flex:1;overflow-y:auto;padding:8px 0}
+.tree-node{display:flex;align-items:center;gap:7px;padding:6px 14px;cursor:pointer;transition:var(--transition);border-left:2px solid transparent;position:relative;font-size:12px;color:var(--txt2)}
+.tree-node:hover{background:var(--bg3);color:var(--txt)}
+.tree-node.active{background:var(--blue-dim);border-left-color:var(--blue);color:var(--txt)}
+.tree-node.selected{background:var(--blue-dim);border-left-color:var(--blue);color:var(--txt)}
+.tree-node i{font-size:14px;flex-shrink:0}
+.tree-node .tn-name{flex:1;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tree-node .tn-count{font-size:10px;background:var(--bg4);padding:1px 5px;border-radius:4px;font-family:var(--mono);color:var(--txt3);flex-shrink:0}
+.tree-child{padding-left:28px}
+.tree-child .tree-node{font-size:11px}
+.tree-sect{padding:14px 14px 5px;font-size:10px;font-weight:700;color:var(--txt4);text-transform:uppercase;letter-spacing:.09em;font-family:var(--mono)}
+
+/* ── MAIN CONTENT ── */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;background:var(--bg)}
+
+/* Context header */
+.ctx-bar{display:flex;align-items:center;gap:10px;padding:11px 18px;border-bottom:1px solid var(--border);background:var(--bg2);flex-shrink:0}
+.breadcrumb{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--txt3);font-family:var(--mono)}
+.breadcrumb span{cursor:pointer;transition:var(--transition)}
+.breadcrumb span:hover{color:var(--blue)}
+.breadcrumb .sep{color:var(--txt4)}
+.breadcrumb .cur{color:var(--txt);font-weight:600}
+.ctx-actions{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;font-size:12px;font-weight:500;border-radius:var(--r);cursor:pointer;border:1px solid var(--border);background:var(--bg3);color:var(--txt2);transition:var(--transition);font-family:var(--font);white-space:nowrap}
+.btn:hover{border-color:var(--border2);color:var(--txt)}
+.btn i{font-size:13px}
+.btn-primary{background:var(--blue2);border-color:var(--blue);color:#fff}
+.btn-primary:hover{background:#388bfd}
+.btn-success{background:var(--green-dim);border-color:var(--green);color:var(--green)}
+.btn-success:hover{background:#1f3a1f}
+.btn-danger{background:var(--red-dim);border-color:var(--red);color:var(--red)}
+.btn-danger:hover{background:#3d1117}
+.btn-warning{background:var(--orange-dim);border-color:var(--orange);color:var(--orange)}
+.btn-sm{padding:4px 9px;font-size:11px}
+.btn-xs{padding:3px 7px;font-size:11px}
+
+/* Filter row */
+.filter-row{display:flex;align-items:center;gap:8px;padding:10px 18px;border-bottom:1px solid var(--border);background:var(--bg2);flex-shrink:0;flex-wrap:wrap}
+.fi{display:flex;align-items:center;gap:7px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);padding:6px 11px;flex:1;max-width:280px}
+.fi:focus-within{border-color:var(--blue)}
+.fi i{font-size:13px;color:var(--txt3);flex-shrink:0}
+.fi input{border:none;background:transparent;color:var(--txt);font-size:12px;outline:none;width:100%;font-family:var(--font)}
+.fi input::placeholder{color:var(--txt3)}
+.fsel{padding:6px 10px;border:1px solid var(--border);border-radius:var(--r);background:var(--bg3);color:var(--txt2);font-size:12px;outline:none;cursor:pointer;font-family:var(--font)}
+.fsel:focus{border-color:var(--blue)}
+.result-count{font-size:11px;color:var(--txt3);font-family:var(--mono);margin-left:auto;white-space:nowrap}
+.stat-pills{display:flex;gap:6px}
+.spill{display:flex;align-items:center;gap:5px;padding:4px 10px;border-radius:99px;border:1px solid var(--border);font-size:11px;font-weight:600;cursor:pointer;transition:var(--transition);background:var(--bg3)}
+.spill:hover{border-color:var(--border2)}
+.spill.active{background:var(--blue-dim);border-color:var(--blue2);color:var(--blue)}
+.spill.green.active{background:var(--green-dim);border-color:var(--green);color:var(--green)}
+.spill.red.active{background:var(--red-dim);border-color:var(--red);color:var(--red)}
+.spill .sdot{width:7px;height:7px;border-radius:50%}
+
+/* ── USER TABLE ── */
+.table-area{flex:1;overflow-y:auto;padding:0}
+.utable{width:100%;border-collapse:collapse}
+.utable thead th{text-align:left;font-size:10px;font-weight:700;color:var(--txt3);text-transform:uppercase;letter-spacing:.07em;padding:10px 14px;background:var(--bg2);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:10;font-family:var(--mono);white-space:nowrap;cursor:pointer;user-select:none}
+.utable thead th:hover{color:var(--txt)}
+.utable thead th.sort-asc::after{content:' ↑'}
+.utable thead th.sort-desc::after{content:' ↓'}
+.utable tbody tr{border-bottom:1px solid var(--border);cursor:pointer;transition:background .1s}
+.utable tbody tr:hover{background:var(--bg3)}
+.utable tbody tr.selected{background:var(--blue-dim)}
+.utable td{padding:10px 14px;font-size:12px;color:var(--txt);vertical-align:middle}
+.user-cell{display:flex;align-items:center;gap:10px}
+.u-avatar{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0;text-transform:uppercase}
+.u-name{font-weight:600;font-size:13px;color:var(--txt)}
+.u-login{font-size:11px;color:var(--txt3);font-family:var(--mono);margin-top:1px}
+.status-dot{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;padding:3px 8px;border-radius:99px}
+.s-enabled{background:var(--green-dim);color:var(--green);border:1px solid #2a4a2a}
+.s-disabled{background:var(--bg4);color:var(--txt3);border:1px solid var(--border)}
+.s-locked{background:var(--red-dim);color:var(--red);border:1px solid #4a1a1a}
+.s-expired{background:var(--yellow-dim);color:var(--yellow);border:1px solid #3a2f10}
+.tag{display:inline-flex;align-items:center;font-size:10px;font-weight:600;padding:2px 7px;border-radius:4px;border:1px solid}
+.tag-admin{background:var(--purple-dim);color:var(--purple);border-color:#3d2a6a}
+.tag-user{background:var(--blue-dim);color:var(--blue);border-color:#1c3050}
+.tag-svc{background:var(--orange-dim);color:var(--orange);border-color:#3a2510}
+.tag-guest{background:var(--bg4);color:var(--txt3);border-color:var(--border2)}
+.last-login{font-size:11px;color:var(--txt3);font-family:var(--mono)}
+.act-col{display:flex;gap:4px;align-items:center}
+
+/* ── DETAIL PANEL ── */
+.detail-panel{width:0;flex-shrink:0;background:var(--bg2);border-left:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden;transition:width .2s ease}
+.detail-panel.open{width:var(--detail-w)}
+.dp-scroll{flex:1;overflow-y:auto}
+.dp-hero{padding:20px 20px 16px;border-bottom:1px solid var(--border);background:var(--bg3)}
+.dp-hero-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:14px}
+.dp-close{background:none;border:none;cursor:pointer;color:var(--txt3);font-size:18px;padding:0;line-height:1}
+.dp-close:hover{color:var(--txt)}
+.dp-avatar-lg{width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;text-transform:uppercase;margin-bottom:12px;border:2px solid var(--border2)}
+.dp-fullname{font-size:17px;font-weight:700;color:var(--txt);letter-spacing:-.02em}
+.dp-login{font-family:var(--mono);font-size:12px;color:var(--blue);margin-top:3px}
+.dp-dept{font-size:12px;color:var(--txt3);margin-top:3px}
+.dp-badges{display:flex;gap:5px;flex-wrap:wrap;margin-top:10px}
+.dp-tabs{display:flex;border-bottom:1px solid var(--border);background:var(--bg2)}
+.dp-tab{padding:10px 14px;font-size:12px;font-weight:500;color:var(--txt3);cursor:pointer;border-bottom:2px solid transparent;transition:var(--transition)}
+.dp-tab:hover{color:var(--txt)}
+.dp-tab.active{color:var(--blue);border-bottom-color:var(--blue);font-weight:600}
+.dp-body{padding:15px 18px}
+.dp-sec{margin-bottom:16px}
+.dp-sec-title{font-size:10px;font-weight:700;color:var(--txt3);text-transform:uppercase;letter-spacing:.09em;font-family:var(--mono);margin-bottom:8px}
+.dp-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--border)}
+.dp-row:last-child{border-bottom:none}
+.dp-label{font-size:11px;color:var(--txt3)}
+.dp-val{font-size:12px;color:var(--txt);font-weight:500;text-align:right;max-width:190px;font-family:var(--mono)}
+.dp-val.normal{font-family:var(--font)}
+.group-chip{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;background:var(--bg3);border:1px solid var(--border);border-radius:5px;font-size:11px;color:var(--txt2);margin:3px;cursor:pointer;transition:var(--transition)}
+.group-chip:hover{border-color:var(--blue);color:var(--blue)}
+.group-chip i{font-size:12px}
+.groups-wrap{display:flex;flex-wrap:wrap;margin:0 -3px}
+
+/* Quick Actions */
+.dp-actions{padding:13px 18px;border-top:1px solid var(--border);background:var(--bg2);flex-shrink:0}
+.dp-actions-title{font-size:10px;font-weight:700;color:var(--txt3);text-transform:uppercase;letter-spacing:.09em;font-family:var(--mono);margin-bottom:9px}
+.qa-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.qa-btn{display:flex;align-items:center;gap:7px;padding:9px 11px;border-radius:var(--r);font-size:12px;font-weight:500;cursor:pointer;transition:var(--transition);border:1px solid var(--border);background:var(--bg3);color:var(--txt2);font-family:var(--font)}
+.qa-btn:hover{border-color:var(--border2);color:var(--txt)}
+.qa-btn i{font-size:15px;flex-shrink:0}
+.qa-btn.blue{color:var(--blue);border-color:var(--blue2);background:var(--blue-dim)}
+.qa-btn.blue:hover{background:#1a2f42}
+.qa-btn.green{color:var(--green);border-color:#2a4a2a;background:var(--green-dim)}
+.qa-btn.green:hover{background:#1a3a1a}
+.qa-btn.red{color:var(--red);border-color:#4a1a1a;background:var(--red-dim)}
+.qa-btn.red:hover{background:#3d1117}
+.qa-btn.orange{color:var(--orange);border-color:#3a2510;background:var(--orange-dim)}
+.qa-btn.orange:hover{background:#3a2510}
+.qa-btn.yellow{color:var(--yellow);border-color:#3a2f10;background:var(--yellow-dim)}
+
+/* Linked Tickets */
+.ticket-item{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);cursor:pointer;transition:var(--transition)}
+.ticket-item:hover{background:var(--bg3);margin:0 -18px;padding:10px 18px;border-radius:var(--r)}
+.ticket-item:last-child{border-bottom:none}
+.ticket-ico{width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+.ticket-id{font-family:var(--mono);font-size:11px;color:var(--blue);font-weight:600}
+.ticket-title{font-size:12px;color:var(--txt);margin-top:2px;line-height:1.4}
+.ticket-meta{font-size:11px;color:var(--txt3);margin-top:3px}
+
+/* Audit Log */
+.audit-entry{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--border)}
+.audit-entry:last-child{border-bottom:none}
+.audit-ico{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0}
+.audit-action{font-size:12px;color:var(--txt);font-weight:500}
+.audit-detail{font-size:11px;color:var(--txt3);margin-top:1px;font-family:var(--mono)}
+.audit-time{font-size:10px;color:var(--txt3);font-family:var(--mono);margin-left:auto;flex-shrink:0}
+
+/* ── MODAL ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:500;display:none;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+.modal-overlay.show{display:flex}
+.modal{background:var(--bg2);border:1px solid var(--border2);border-radius:12px;width:520px;max-height:88vh;overflow-y:auto;box-shadow:0 24px 60px rgba(0,0,0,.7);display:flex;flex-direction:column;animation:mIn .2s ease}
+@keyframes mIn{from{opacity:0;transform:translateY(-16px)scale(.97)}to{opacity:1;transform:none}}
+.modal-hdr{padding:20px 22px 14px;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;justify-content:space-between;flex-shrink:0}
+.modal-title{font-size:16px;font-weight:700;color:var(--txt);letter-spacing:-.02em}
+.modal-sub{font-size:12px;color:var(--txt3);margin-top:4px;line-height:1.5}
+.modal-close{background:none;border:none;cursor:pointer;color:var(--txt3);font-size:19px;padding:0;line-height:1;flex-shrink:0}
+.modal-close:hover{color:var(--txt)}
+.modal-body{padding:18px 22px;flex:1}
+.modal-ftr{padding:14px 22px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:9px;flex-shrink:0;background:var(--bg3);border-radius:0 0 12px 12px}
+.fgrp{margin-bottom:14px}
+.flbl{display:block;font-size:11px;font-weight:700;color:var(--txt3);margin-bottom:6px;text-transform:uppercase;letter-spacing:.07em;font-family:var(--mono)}
+.finput,.fselect,.ftarea{width:100%;padding:8px 12px;border:1px solid var(--border);border-radius:var(--r);background:var(--bg3);color:var(--txt);font-size:13px;outline:none;transition:var(--transition);font-family:var(--font)}
+.finput:focus,.fselect:focus,.ftarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-glow)}
+.ftarea{min-height:80px;resize:vertical;line-height:1.6}
+.frow2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fb{border-radius:var(--r);padding:11px 14px;font-size:12px;display:none;line-height:1.6;margin-top:10px}
+.fb.show{display:block}
+.fb-ok{background:var(--green-dim);border:1px solid #2a4a2a;color:var(--green)}
+.fb-err{background:var(--red-dim);border:1px solid #4a1a1a;color:var(--red)}
+.fb-info{background:var(--blue-dim);border:1px solid var(--blue2);color:var(--blue)}
+.pwd-strength{display:flex;gap:4px;margin-top:8px}
+.pwd-seg{flex:1;height:4px;border-radius:2px;background:var(--border);transition:background .3s}
+.pwd-lbl{font-size:11px;color:var(--txt3);margin-top:5px;font-family:var(--mono)}
+.checkbox-row{display:flex;align-items:center;gap:8px;padding:8px 0;cursor:pointer;font-size:12px;color:var(--txt2)}
+.checkbox-row input{accent-color:var(--blue)}
+.callout{display:flex;gap:9px;padding:10px 13px;border-radius:var(--r);font-size:12px;margin-bottom:12px;line-height:1.6;align-items:flex-start}
+.callout i{font-size:15px;flex-shrink:0;margin-top:1px}
+.callout.warn{background:var(--orange-dim);border:1px solid #3a2510;color:var(--orange)}
+.callout.info{background:var(--blue-dim);border:1px solid var(--blue2);color:var(--blue)}
+.callout.danger{background:var(--red-dim);border:1px solid #4a1a1a;color:var(--red)}
+.callout.success{background:var(--green-dim);border:1px solid #2a4a2a;color:var(--green)}
+
+/* ── TOASTS ── */
+.toast-rack{position:fixed;bottom:20px;right:20px;z-index:900;display:flex;flex-direction:column;gap:8px}
+.toast{display:flex;align-items:center;gap:10px;padding:11px 16px;border-radius:var(--rl,10px);font-size:12px;min-width:270px;max-width:360px;animation:tIn .25s ease;font-family:var(--font);font-weight:500;border:1px solid}
+.toast i{font-size:16px;flex-shrink:0}
+.toast.success{background:#1a3a1a;border-color:var(--green);color:var(--green)}
+.toast.error{background:var(--red-dim);border-color:var(--red);color:var(--red)}
+.toast.info{background:var(--blue-dim);border-color:var(--blue);color:var(--blue)}
+.toast.warning{background:var(--orange-dim);border-color:var(--orange);color:var(--orange)}
+@keyframes tIn{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+
+/* ── SYNC PANEL ── */
+.sync-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:400;display:none;justify-content:flex-end;backdrop-filter:blur(2px)}
+.sync-overlay.show{display:flex}
+.sync-drawer{width:380px;background:var(--bg2);border-left:1px solid var(--border);height:100%;overflow-y:auto;animation:slideIn .22s ease;display:flex;flex-direction:column}
+@keyframes slideIn{from{transform:translateX(100%)}to{transform:none}}
+.sync-hdr{padding:18px 20px 14px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;background:var(--bg3);flex-shrink:0}
+.sync-title{font-size:15px;font-weight:700;color:var(--txt)}
+.sync-body{padding:16px 18px;flex:1}
+.sync-ticket{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);padding:13px 15px;margin-bottom:9px;cursor:pointer;transition:var(--transition)}
+.sync-ticket:hover{border-color:var(--blue)}
+.sync-ticket-id{font-family:var(--mono);font-size:11px;color:var(--blue);font-weight:700;margin-bottom:4px}
+.sync-ticket-title{font-size:13px;color:var(--txt);font-weight:500;margin-bottom:6px}
+.sync-ticket-meta{display:flex;gap:7px;flex-wrap:wrap}
+.stag{font-size:10px;font-weight:700;padding:2px 7px;border-radius:4px}
+
+/* ── EMPTY STATE ── */
+.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 20px;text-align:center;color:var(--txt3)}
+.empty i{font-size:40px;margin-bottom:14px;opacity:.4}
+.empty h3{font-size:15px;font-weight:600;color:var(--txt2);margin-bottom:6px}
+.empty p{font-size:13px;line-height:1.6}
+
+/* ── STATS BAR ── */
+.stats-bar{display:grid;grid-template-columns:repeat(5,1fr);gap:1px;background:var(--border);border-bottom:1px solid var(--border);flex-shrink:0}
+.stat-cell{background:var(--bg2);padding:10px 16px;text-align:center}
+.stat-val{font-size:20px;font-weight:800;color:var(--txt);font-family:var(--mono);line-height:1}
+.stat-lbl{font-size:10px;color:var(--txt3);margin-top:3px;text-transform:uppercase;letter-spacing:.06em}
+
+/* Responsive */
+@media(max-width:1100px){.detail-panel.open{width:360px}}
+@media(max-width:900px){.tree-panel{display:none}}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<header class="topbar">
+  <div class="logo">
+    <div class="logo-icon">AD</div>
+    <div><div class="logo-text">Active Directory Console</div><div class="logo-sub">IT Support L1 Practice Tool</div></div>
+  </div>
+  <div class="top-divider"></div>
+  <div class="domain-badge"><i class="ti ti-building"></i><div><div>corp.local</div><div class="dc">DC01 · DC02</div></div></div>
+  <div class="top-search" id="global-search-wrap">
+    <i class="ti ti-search"></i>
+    <input id="global-search" placeholder="Search users, groups, computers… (Ctrl+K)" oninput="globalSearch(this.value)" autocomplete="off"/>
+  </div>
+  <div class="top-actions">
+    <button class="sync-btn" onclick="openSync()"><i class="ti ti-refresh"></i>ITSM Tickets</button>
+    <button class="icon-btn" onclick="showAuditAll()" title="Audit Log"><i class="ti ti-history"></i></button>
+    <button class="icon-btn" title="AD Settings"><i class="ti ti-settings"></i></button>
+    <div class="agent-chip">
+      <div class="agent-av">YO</div>
+      <span class="agent-name">L1 Agent</span>
+    </div>
+  </div>
+</header>
+
+<!-- APP -->
+<div class="app">
+
+  <!-- AD TREE -->
+  <aside class="tree-panel" id="tree-panel">
+    <div class="tree-hdr">
+      <div class="tree-hdr-title">Active Directory</div>
+      <div class="view-tabs">
+        <div class="vtab active" onclick="setTreeView('users',this)"><i class="ti ti-users"></i>Users</div>
+        <div class="vtab" onclick="setTreeView('groups',this)"><i class="ti ti-users-group"></i>Groups</div>
+        <div class="vtab" onclick="setTreeView('computers',this)"><i class="ti ti-device-laptop"></i>PCs</div>
+      </div>
+    </div>
+    <div class="tree-scroll" id="tree-scroll"></div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <div class="main" id="main">
+    <!-- STATS BAR -->
+    <div class="stats-bar" id="stats-bar"></div>
+    <!-- CONTEXT BAR -->
+    <div class="ctx-bar" id="ctx-bar">
+      <div class="breadcrumb" id="breadcrumb"></div>
+      <div class="ctx-actions" id="ctx-actions"></div>
+    </div>
+    <!-- FILTER ROW -->
+    <div class="filter-row" id="filter-row"></div>
+    <!-- TABLE AREA -->
+    <div class="table-area" id="table-area"></div>
+  </div>
+
+  <!-- DETAIL PANEL -->
+  <aside class="detail-panel" id="detail-panel">
+    <div class="dp-scroll" id="dp-scroll"></div>
+    <div class="dp-actions" id="dp-actions"></div>
+  </aside>
+
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeMO(event)">
+  <div class="modal" id="modal">
+    <div class="modal-hdr" id="modal-hdr"></div>
+    <div class="modal-body" id="modal-body"></div>
+    <div class="modal-ftr" id="modal-ftr"></div>
+  </div>
+</div>
+
+<!-- SYNC DRAWER -->
+<div class="sync-overlay" id="sync-overlay" onclick="if(event.target===this)closeSync()">
+  <div class="sync-drawer" id="sync-drawer">
+    <div class="sync-hdr"><span class="sync-title"><i class="ti ti-refresh" style="margin-right:8px"></i>ITSM Ticket Sync</span><button class="icon-btn" onclick="closeSync()"><i class="ti ti-x"></i></button></div>
+    <div class="sync-body" id="sync-body"></div>
+  </div>
+</div>
+
+<!-- TOASTS -->
+<div class="toast-rack" id="toasts"></div>
+
+<script>
+/* ══════════════════════════════════════════════
+   DATA
+══════════════════════════════════════════════ */
+const DOMAIN = 'corp.local';
+const OUs = [
+  {id:'root',name:'corp.local',icon:'ti-building',children:['ou-staff','ou-it','ou-mgmt','ou-svc','ou-disabled','ou-guests']},
+  {id:'ou-staff',name:'Staff',icon:'ti-folder',children:['ou-finance','ou-hr','ou-sales','ou-legal','ou-ops']},
+  {id:'ou-finance',name:'Finance',icon:'ti-folder',parent:'ou-staff'},
+  {id:'ou-hr',name:'Human Resources',icon:'ti-folder',parent:'ou-staff'},
+  {id:'ou-sales',name:'Sales',icon:'ti-folder',parent:'ou-staff'},
+  {id:'ou-legal',name:'Legal',icon:'ti-folder',parent:'ou-staff'},
+  {id:'ou-ops',name:'Operations',icon:'ti-folder',parent:'ou-staff'},
+  {id:'ou-it',name:'IT Department',icon:'ti-folder',children:['ou-helpdesk','ou-infra','ou-security']},
+  {id:'ou-helpdesk',name:'Help Desk',icon:'ti-folder',parent:'ou-it'},
+  {id:'ou-infra',name:'Infrastructure',icon:'ti-folder',parent:'ou-it'},
+  {id:'ou-security',name:'Security',icon:'ti-folder',parent:'ou-it'},
+  {id:'ou-mgmt',name:'Management',icon:'ti-folder'},
+  {id:'ou-svc',name:'Service Accounts',icon:'ti-folder'},
+  {id:'ou-disabled',name:'Disabled Users',icon:'ti-folder'},
+  {id:'ou-guests',name:'Guest Accounts',icon:'ti-folder'},
+];
+
+const avatarColors = [
+  {bg:'#1a3a5c',fg:'#388bfd'},{bg:'#1a3a1a',fg:'#3fb950'},{bg:'#3a2510',fg:'#f0883e'},
+  {bg:'#3d1117',fg:'#f85149'},{bg:'#1f1535',fg:'#bc8cff'},{bg:'#2d250a',fg:'#d29922'},
+  {bg:'#1c2a3a',fg:'#79c0ff'},{bg:'#2a1a3a',fg:'#d2a8ff'}
+];
+function getColor(name){ const i=name.charCodeAt(0)%avatarColors.length; return avatarColors[i]; }
+
+const USERS = [
+  {id:'U001',name:'Priya Mehta',login:'p.mehta',email:'p.mehta@corp.local',ou:'ou-finance',dept:'Finance',title:'Finance Analyst',status:'enabled',type:'user',phone:'x4421',lastLogin:'2 min ago',created:'Jan 2022',expires:'Never',pwdExpiry:'45 days',pwdNeverExpires:false,locked:false,mfa:true,groups:['Finance-Team','All-Staff','VPN-Users','SharePoint-Finance-RW','DL-Finance'],manager:'S. Kapoor',notes:'',tickets:['INC2047','INC2044']},
+  {id:'U002',name:'Arjun Singh',login:'a.singh',email:'a.singh@corp.local',ou:'ou-it',dept:'Engineering',title:'Senior Developer',status:'enabled',type:'user',phone:'x4501',lastLogin:'15 min ago',created:'Mar 2022',expires:'Never',pwdExpiry:'12 days',pwdNeverExpires:false,locked:false,mfa:true,groups:['Engineering-Dev','All-Staff','VPN-Users','GitHub-Corp','Azure-Dev'],manager:'V. Patel',notes:'BSOD issue under investigation',tickets:['INC2041']},
+  {id:'U003',name:'Ritika Verma',login:'r.verma',email:'r.verma@corp.local',ou:'ou-sales',dept:'Sales',title:'Account Executive',status:'enabled',type:'user',phone:'x4312',lastLogin:'1h ago',created:'Aug 2021',expires:'Never',pwdExpiry:'67 days',pwdNeverExpires:false,locked:false,mfa:true,groups:['Sales-Team','All-Staff','VPN-Users','Salesforce-Users','DL-Sales'],manager:'D. Shah',notes:'',tickets:['INC2049']},
+  {id:'U004',name:'Manoj Patel',login:'m.patel',email:'m.patel@corp.local',ou:'ou-hr',dept:'HR',title:'HR Business Partner',status:'locked',type:'user',phone:'x4205',lastLogin:'5h ago',created:'Nov 2020',expires:'Never',pwdExpiry:'Expired',pwdNeverExpires:false,locked:true,mfa:true,groups:['HR-Team','All-Staff','SharePoint-HR-RW','Workday-HR-Admin','DL-HR'],manager:'C. Iyer',notes:'Locked after 5 failed attempts — waiting ID verification',tickets:['INC2044']},
+  {id:'U005',name:'Tanvi Nair',login:'t.nair',email:'t.nair@corp.local',ou:'ou-legal',dept:'Legal',title:'Legal Counsel',status:'enabled',type:'user',phone:'x4188',lastLogin:'3h ago',created:'Feb 2021',expires:'Never',pwdExpiry:'89 days',pwdNeverExpires:false,locked:false,mfa:false,groups:['Legal-Team','All-Staff','SharePoint-Legal-RW','DL-Legal'],manager:'R. Ghosh',notes:'MFA not enrolled — follow up required',tickets:['INC2042']},
+  {id:'U006',name:'Dev Kumar',login:'d.kumar',email:'d.kumar@corp.local',ou:'ou-finance',dept:'Finance',title:'Finance Manager',status:'enabled',type:'user',phone:'x4420',lastLogin:'30 min ago',created:'Mar 2019',expires:'Never',pwdExpiry:'23 days',pwdNeverExpires:false,locked:false,mfa:true,groups:['Finance-Team','Finance-Managers','All-Staff','VPN-Users','SharePoint-Finance-RW','SAP-Finance'],manager:'CFO',notes:'',tickets:[]},
+  {id:'U007',name:'Siddharth Rao',login:'s.rao',email:'s.rao@corp.local',ou:'ou-it',dept:'IT',title:'IT Support Engineer',status:'enabled',type:'user',phone:'x4601',lastLogin:'5 min ago',created:'Jun 2022',expires:'Never',pwdExpiry:'78 days',pwdNeverExpires:false,locked:false,mfa:true,groups:['IT-Staff','IT-Admins','All-Staff','VPN-Users','SCCM-Admins','Helpdesk-L2'],manager:'IT Manager',notes:'',tickets:[]},
+  {id:'U008',name:'Kavya Sharma',login:'k.sharma',email:'k.sharma@corp.local',ou:'ou-sales',dept:'Sales',title:'Sales Manager',status:'enabled',type:'user',phone:'x4310',lastLogin:'2h ago',created:'May 2020',expires:'Never',pwdExpiry:'55 days',pwdNeverExpires:false,locked:false,mfa:true,groups:['Sales-Team','Sales-Managers','All-Staff','VPN-Users','Salesforce-Admin','DL-Sales'],manager:'VP Sales',notes:'',tickets:[]},
+  {id:'U009',name:'svc-backup',login:'svc-backup',email:'svc-backup@corp.local',ou:'ou-svc',dept:'Infrastructure',title:'Service Account',status:'enabled',type:'svc',phone:'N/A',lastLogin:'10 min ago',created:'Jan 2019',expires:'Never',pwdExpiry:'Never',pwdNeverExpires:true,locked:false,mfa:false,groups:['Service-Accounts','Veeam-Service','Backup-Operators'],manager:'Infrastructure',notes:'Veeam backup service account — password managed by PAM vault',tickets:[]},
+  {id:'U010',name:'svc-sccm',login:'svc-sccm',email:'svc-sccm@corp.local',ou:'ou-svc',dept:'Desktop',title:'Service Account',status:'enabled',type:'svc',phone:'N/A',lastLogin:'2 min ago',created:'Mar 2019',expires:'Never',pwdExpiry:'Never',pwdNeverExpires:true,locked:false,mfa:false,groups:['Service-Accounts','SCCM-Service','Domain-Computers'],manager:'Desktop Team',notes:'SCCM deployment service account',tickets:[]},
+  {id:'U011',name:'James Porter',login:'j.porter',email:'j.porter@corp.local',ou:'ou-disabled',dept:'N/A',title:'Former Employee',status:'disabled',type:'user',phone:'N/A',lastLogin:'6 months ago',created:'Apr 2021',expires:'Never',pwdExpiry:'Expired',pwdNeverExpires:false,locked:false,mfa:false,groups:[],manager:'N/A',notes:'Offboarded 2024-05-01. Data transferred to manager.',tickets:[]},
+  {id:'U012',name:'Laura Chen',login:'l.chen',email:'l.chen@corp.local',ou:'ou-disabled',dept:'N/A',title:'Former Employee',status:'disabled',type:'user',phone:'N/A',lastLogin:'3 months ago',created:'Jan 2020',expires:'Never',pwdExpiry:'Expired',pwdNeverExpires:false,locked:false,mfa:false,groups:[],manager:'N/A',notes:'Offboarded 2024-03-15. Contract ended.',tickets:[]},
+  {id:'U013',name:'ext-consultant',login:'ext.consultant',email:'ext.consultant@corp.local',ou:'ou-guests',dept:'External',title:'Contractor',status:'enabled',type:'guest',phone:'N/A',lastLogin:'1 week ago',created:'Nov 2023',expires:'31 Dec 2024',pwdExpiry:'90 days',pwdNeverExpires:false,locked:false,mfa:true,groups:['Contractors','SharePoint-Project-R','VPN-Contractors'],manager:'Project Manager',notes:'6-month contract. Access review due Dec 2024.',tickets:[]},
+  {id:'U014',name:'Rajesh Kumar',login:'r.kumar',email:'r.kumar@corp.local',ou:'ou-it',dept:'IT',title:'Senior IT Support',status:'enabled',type:'user',phone:'x4602',lastLogin:'1 min ago',created:'Sep 2019',expires:'Never',pwdExpiry:'34 days',pwdNeverExpires:false,locked:false,mfa:true,groups:['IT-Staff','IT-Admins','All-Staff','VPN-Users','SCCM-Admins','Helpdesk-L2','AD-Readers'],manager:'IT Manager',notes:'Tier 2 engineer — primary contact for network issues',tickets:['INC2048','INC2043']},
+  {id:'U015',name:'Ananya Das',login:'a.das',email:'a.das@corp.local',ou:'ou-it',dept:'IT',title:'IT Support Engineer',status:'enabled',type:'user',phone:'x4603',lastLogin:'8 min ago',created:'Feb 2023',expires:'Never',pwdExpiry:'61 days',pwdNeverExpires:false,locked:false,mfa:true,groups:['IT-Staff','All-Staff','VPN-Users','Helpdesk-L1'],manager:'IT Manager',notes:'',tickets:[]},
+  {id:'U016',name:'Sunita Kapoor',login:'s.kapoor',email:'s.kapoor@corp.local',ou:'ou-mgmt',dept:'Finance',title:'CFO',status:'enabled',type:'user',phone:'x4001',lastLogin:'4h ago',created:'Jan 2018',expires:'Never',pwdExpiry:'89 days',pwdNeverExpires:false,locked:false,mfa:true,groups:['Finance-Team','Finance-Managers','Executive-Team','All-Staff','VPN-Users','SAP-Finance'],manager:'CEO',notes:'Executive account — any changes require CTO approval',tickets:[]},
+  {id:'U017',name:'Pooja Singh',login:'p.singh',email:'p.singh@corp.local',ou:'ou-hr',dept:'HR',title:'HR Coordinator',status:'expired',type:'user',phone:'x4206',lastLogin:'2 weeks ago',created:'Mar 2022',expires:'Never',pwdExpiry:'Expired',pwdNeverExpires:false,locked:false,mfa:true,groups:['HR-Team','All-Staff','Workday-HR-View'],manager:'HR Manager',notes:'Password expired — user on extended leave, do not reset without manager approval',tickets:[]},
+  {id:'U018',name:'svc-exchange',login:'svc-exchange',email:'svc-exchange@corp.local',ou:'ou-svc',dept:'Infrastructure',title:'Service Account',status:'enabled',type:'svc',phone:'N/A',lastLogin:'4 min ago',created:'Jan 2019',expires:'Never',pwdExpiry:'Never',pwdNeverExpires:true,locked:false,mfa:false,groups:['Service-Accounts','Exchange-Service','Organization-Management'],manager:'Infrastructure',notes:'Exchange Online sync service account — CRITICAL: never lock or change password without Infra team coordination',tickets:[]},
+];
+
+const GROUPS = [
+  {id:'G001',name:'All-Staff',type:'Security',scope:'Global',members:156,description:'All full-time employees',ou:'ou-staff'},
+  {id:'G002',name:'IT-Admins',type:'Security',scope:'Global',members:8,description:'IT administrators with elevated AD rights',ou:'ou-it'},
+  {id:'G003',name:'Finance-Team',type:'Security',scope:'Global',members:24,description:'Finance department members',ou:'ou-finance'},
+  {id:'G004',name:'VPN-Users',type:'Security',scope:'Global',members:89,description:'Permitted VPN access — remote workers',ou:'ou-it'},
+  {id:'G005',name:'Helpdesk-L1',type:'Security',scope:'Global',members:6,description:'Tier 1 help desk agents',ou:'ou-helpdesk'},
+  {id:'G006',name:'Helpdesk-L2',type:'Security',scope:'Global',members:4,description:'Tier 2 support engineers',ou:'ou-helpdesk'},
+  {id:'G007',name:'Sales-Team',type:'Security',scope:'Global',members:32,description:'Sales department members',ou:'ou-sales'},
+  {id:'G008',name:'HR-Team',type:'Security',scope:'Global',members:11,description:'Human Resources team',ou:'ou-hr'},
+  {id:'G009',name:'Service-Accounts',type:'Security',scope:'Global',members:12,description:'All managed service accounts',ou:'ou-svc'},
+  {id:'G010',name:'Contractors',type:'Security',scope:'Global',members:5,description:'External contractors — limited access',ou:'ou-guests'},
+  {id:'G011',name:'Engineering-Dev',type:'Security',scope:'Global',members:18,description:'Software development team',ou:'ou-it'},
+  {id:'G012',name:'Executive-Team',type:'Security',scope:'Global',members:6,description:'C-Suite and VP-level executives',ou:'ou-mgmt'},
+  {id:'G013',name:'DL-AllStaff',type:'Distribution',scope:'Global',members:156,description:'All-staff email distribution list',ou:'ou-staff'},
+  {id:'G014',name:'SharePoint-HR-RW',type:'Security',scope:'Global',members:11,description:'SharePoint HR library read/write access',ou:'ou-hr'},
+  {id:'G015',name:'Legal-Team',type:'Security',scope:'Global',members:7,description:'Legal department members',ou:'ou-legal'},
+];
+
+const COMPUTERS = [
+  {id:'C001',name:'DESKTOP-PM012',type:'Laptop',os:'Windows 11 22H2',user:'p.mehta',ou:'ou-finance',lastSeen:'5 min ago',status:'Online',intune:true,bitlocker:true},
+  {id:'C002',name:'PREC-AS7560',type:'Workstation',os:'Windows 11 23H2',user:'a.singh',ou:'ou-it',lastSeen:'2 min ago',status:'Online',intune:true,bitlocker:true},
+  {id:'C003',name:'LAPTOP-RV001',type:'Laptop',os:'Windows 11 22H2',user:'r.verma',ou:'ou-sales',lastSeen:'1h ago',status:'Online',intune:true,bitlocker:true},
+  {id:'C004',name:'DC-PROD-01',type:'Server',os:'Windows Server 2022',user:'N/A',ou:'ou-infra',lastSeen:'1 min ago',status:'Online',intune:false,bitlocker:false},
+  {id:'C005',name:'EXCH-PROD-01',type:'Server',os:'Windows Server 2019',user:'N/A',ou:'ou-infra',lastSeen:'1 min ago',status:'Online',intune:false,bitlocker:false},
+  {id:'C006',name:'LAPTOP-TN088',type:'Laptop',os:'Windows 11 22H2',user:'t.nair',ou:'ou-legal',lastSeen:'3h ago',status:'Online',intune:true,bitlocker:true},
+  {id:'C007',name:'DESKTOP-OLD-JP',type:'Desktop',os:'Windows 10 21H2',user:'Unassigned',ou:'ou-disabled',lastSeen:'6 months ago',status:'Offline',intune:false,bitlocker:true},
+];
+
+const ITSM_TICKETS = [
+  {id:'INC2050',title:'SAP ERP completely unavailable — payroll at risk',pri:'Critical',status:'Open',cat:'Software',user:'Finance Dept',age:'4m'},
+  {id:'INC2049',title:'Email server down — 30 sales users cannot send/receive',pri:'Critical',status:'Open',cat:'Email',user:'r.verma',age:'9m'},
+  {id:'INC2048',title:'VPN authentication failure — 15 remote users',pri:'Critical',status:'In Progress',cat:'Network',user:'Multiple',age:'23m'},
+  {id:'INC2047',title:'Dell XPS keyboard/trackpad unresponsive after Win11 update',pri:'High',status:'Open',cat:'Hardware',user:'p.mehta',age:'1h'},
+  {id:'INC2046',title:'Outlook 2019 crashing — 3 users, error 0xC0000005',pri:'High',status:'In Progress',cat:'Software',user:'Multiple',age:'3h'},
+  {id:'INC2045',title:'Wi-Fi drops in Conference Room B every 20-30 min',pri:'Medium',status:'Open',cat:'Network',user:'Facilities',age:'4h'},
+  {id:'INC2044',title:'Account lockout — M. Patel locked after 5 failed attempts',pri:'Low',status:'Resolved',cat:'Access',user:'m.patel',age:'5h'},
+  {id:'INC2043',title:'HP LaserJet Pro M404dn offline — Finance cannot print',pri:'Medium',status:'In Progress',cat:'Printing',user:'Finance',age:'6h'},
+  {id:'INC2042',title:'SharePoint Access Denied — HR-Documents, T. Nair',pri:'Medium',status:'Open',cat:'Access',user:'t.nair',age:'7h'},
+  {id:'INC2041',title:'BSOD DRIVER_IRQL — senior developer 3x per day',pri:'High',status:'Open',cat:'Hardware',user:'a.singh',age:'8h'},
+];
+
+const AUDIT_LOG = [
+  {ico:'ti-lock-open',bg:'#1a3a1a',fg:'var(--green)',action:'Account Unlocked',detail:'m.patel — Unlocked by YO after identity verification',time:'35 min ago'},
+  {ico:'ti-key',bg:'var(--blue-dim)',fg:'var(--blue)',action:'Password Reset',detail:'m.patel — Temp password set, must change at next logon',time:'35 min ago'},
+  {ico:'ti-search',bg:'var(--bg4)',fg:'var(--txt3)',action:'User Viewed',detail:'t.nair — Properties viewed by YO',time:'2h ago'},
+  {ico:'ti-user-x',bg:'var(--red-dim)',fg:'var(--red)',action:'Account Disabled',detail:'j.porter — Offboarding process completed',time:'Yesterday'},
+  {ico:'ti-users',bg:'var(--purple-dim)',fg:'var(--purple)',action:'Group Membership Changed',detail:'r.kumar — Added to AD-Readers group by IT Admin',time:'Yesterday'},
+  {ico:'ti-user-plus',bg:'var(--green-dim)',fg:'var(--green)',action:'Account Created',detail:'a.das — New user created in ou=Helpdesk-L1',time:'3 days ago'},
+];
+
+/* ══ STATE ══ */
+let curOU = 'root', curView = 'users', curUser = null, curDPTab = 'details', curSort = {col:'name',asc:true};
+let filterStatus = '', filterType = '', filterQuery = '';
+let treeView = 'users';
+
+/* ══ INIT ══ */
+window.addEventListener('DOMContentLoaded', () => {
+  renderTree(); renderStatsBar(); setOU('root'); renderCtxBar();
+});
+
+/* ══ TOAST ══ */
+function toast(msg,type='info',ms=3500){
+  const icons={success:'ti-check',error:'ti-x',info:'ti-info-circle',warning:'ti-alert-triangle'};
+  const rack=document.getElementById('toasts');
+  const t=document.createElement('div');
+  t.className='toast '+type;
+  t.innerHTML=`<i class="ti ${icons[type]||'ti-info-circle'}"></i><span>${msg}</span>`;
+  rack.appendChild(t);
+  setTimeout(()=>{t.style.opacity='0';t.style.transition='opacity .3s';setTimeout(()=>t.remove(),310);},ms);
+}
+
+/* ══ AD TREE ══ */
+function renderTree(){
+  const sc = document.getElementById('tree-scroll');
+  sc.innerHTML = '';
+  // Domain root
+  sc.innerHTML += treeNodeHTML('root','corp.local','ti-building-estate',true,0);
+  // First level OUs
+  ['ou-staff','ou-it','ou-mgmt','ou-svc','ou-disabled','ou-guests'].forEach(oid => {
+    const ou = OUs.find(o=>o.id===oid);
+    if(!ou) return;
+    sc.innerHTML += treeNodeHTML(oid,ou.name,'ti-folder',false,1);
+    if(ou.children){
+      ou.children.forEach(cid => {
+        const co = OUs.find(o=>o.id===cid);
+        if(co) sc.innerHTML += treeNodeHTML(cid,co.name,'ti-folder-open',false,2);
+      });
+    }
+  });
+}
+function treeNodeHTML(id,name,icon,active,indent){
+  const cnt = USERS.filter(u=>u.ou===id).length;
+  const pad = 14 + indent*16;
+  return `<div class="tree-node ${active?'active':''}" id="tn-${id}" onclick="setOU('${id}')" style="padding-left:${pad}px">
+    <i class="ti ${icon}" style="color:${id==='root'?'var(--blue)':'var(--txt3)'}"></i>
+    <span class="tn-name">${name}</span>
+    ${cnt>0?`<span class="tn-count">${cnt}</span>`:''}
+  </div>`;
+}
+function setOU(id){
+  curOU = id; curUser = null;
+  document.querySelectorAll('.tree-node').forEach(n=>n.classList.remove('active','selected'));
+  document.getElementById('tn-'+id)?.classList.add('active');
+  closeDetailPanel(); renderCtxBar(); renderStatsBar(); renderMainContent();
+}
+function setTreeView(v,el){
+  treeView = v;
+  document.querySelectorAll('.vtab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  curUser = null; closeDetailPanel(); renderMainContent();
+}
+
+/* ══ STATS BAR ══ */
+function renderStatsBar(){
+  const users = getFilteredUsers();
+  const total = users.length;
+  const enabled = users.filter(u=>u.status==='enabled').length;
+  const locked = users.filter(u=>u.status==='locked').length;
+  const disabled = users.filter(u=>u.status==='disabled').length;
+  const noMFA = USERS.filter(u=>!u.mfa&&u.status==='enabled').length;
+  document.getElementById('stats-bar').innerHTML = `
+    <div class="stat-cell"><div class="stat-val">${USERS.length}</div><div class="stat-lbl">Total Users</div></div>
+    <div class="stat-cell"><div class="stat-val" style="color:var(--green)">${enabled}</div><div class="stat-lbl">Enabled</div></div>
+    <div class="stat-cell"><div class="stat-val" style="color:var(--red)">${locked}</div><div class="stat-lbl">Locked</div></div>
+    <div class="stat-cell"><div class="stat-val" style="color:var(--txt3)">${disabled}</div><div class="stat-lbl">Disabled</div></div>
+    <div class="stat-cell"><div class="stat-val" style="color:var(--orange)">${noMFA}</div><div class="stat-lbl">No MFA</div></div>`;
+}
+
+/* ══ CONTEXT BAR ══ */
+function renderCtxBar(){
+  const ouObj = OUs.find(o=>o.id===curOU)||{name:'All'};
+  document.getElementById('breadcrumb').innerHTML = `
+    <span onclick="setOU('root')">corp.local</span><span class="sep">›</span>
+    <span class="cur">${ouObj.name}</span>`;
+  const actions = treeView==='users'?`
+    <button class="btn btn-primary btn-sm" onclick="openModal('new-user')"><i class="ti ti-user-plus"></i>New User</button>
+    <button class="btn btn-sm" onclick="openModal('bulk-unlock')"><i class="ti ti-lock-open"></i>Bulk Unlock</button>
+    <button class="btn btn-sm" onclick="openModal('import-users')"><i class="ti ti-file-import"></i>Import CSV</button>
+    <button class="btn btn-sm" onclick="exportAD()"><i class="ti ti-download"></i>Export</button>`:
+    treeView==='groups'?`<button class="btn btn-primary btn-sm" onclick="openModal('new-group')"><i class="ti ti-plus"></i>New Group</button>`:
+    `<button class="btn btn-primary btn-sm" onclick="openModal('new-computer')"><i class="ti ti-plus"></i>Register PC</button>`;
+  document.getElementById('ctx-actions').innerHTML = actions;
+  renderFilterRow();
+}
+
+/* ══ FILTER ROW ══ */
+function renderFilterRow(){
+  const pills = treeView==='users'?`
+    <div class="stat-pills">
+      <div class="spill ${filterStatus===''?'active':''}" onclick="setFilter('',null)"><span class="sdot" style="background:var(--blue)"></span>All</div>
+      <div class="spill green ${filterStatus==='enabled'?'active':''}" onclick="setFilter('enabled',null)"><span class="sdot" style="background:var(--green)"></span>Enabled</div>
+      <div class="spill red ${filterStatus==='locked'?'active':''}" onclick="setFilter('locked',null)"><span class="sdot" style="background:var(--red)"></span>Locked</div>
+      <div class="spill ${filterStatus==='disabled'?'active':''}" onclick="setFilter('disabled',null)"><span class="sdot" style="background:var(--txt3)"></span>Disabled</div>
+      <div class="spill ${filterStatus==='expired'?'active':''}" onclick="setFilter('expired',null)"><span class="sdot" style="background:var(--yellow)"></span>Expired</div>
+    </div>`:'';
+  const cnt = getFilteredUsers().length;
+  document.getElementById('filter-row').innerHTML = `
+    <div class="fi"><i class="ti ti-search"></i><input id="table-search" placeholder="Filter by name, login, email, department…" oninput="filterQuery=this.value;renderMainContent()" value="${filterQuery}"/></div>
+    <select class="fsel" id="type-filter" onchange="filterType=this.value;renderMainContent()">
+      <option value="">All Types</option><option value="user">Standard Users</option><option value="svc">Service Accounts</option><option value="guest">Guest/Contractor</option>
+    </select>
+    <select class="fsel" onchange="curSort.col=this.value;renderMainContent()">
+      <option value="name">Sort: Name</option><option value="lastLogin">Sort: Last Login</option><option value="dept">Sort: Dept</option><option value="status">Sort: Status</option>
+    </select>
+    ${pills}
+    <span class="result-count">${cnt} object${cnt!==1?'s':''}</span>`;
+}
+function setFilter(status,type){ filterStatus=status; if(type!==null) filterType=type; renderMainContent(); renderFilterRow(); }
+
+/* ══ MAIN CONTENT ══ */
+function renderMainContent(){
+  renderFilterRow();
+  if(treeView==='users') renderUserTable();
+  else if(treeView==='groups') renderGroupTable();
+  else renderComputerTable();
+}
+function getFilteredUsers(){
+  let list = curOU==='root' ? [...USERS] : USERS.filter(u=>u.ou===curOU);
+  if(filterStatus) list = list.filter(u=>u.status===filterStatus);
+  if(filterType) list = list.filter(u=>u.type===filterType);
+  if(filterQuery) { const q=filterQuery.toLowerCase(); list=list.filter(u=>u.name.toLowerCase().includes(q)||u.login.toLowerCase().includes(q)||u.email.toLowerCase().includes(q)||u.dept.toLowerCase().includes(q)); }
+  list.sort((a,b)=>{
+    let va=a[curSort.col]||'', vb=b[curSort.col]||'';
+    return (va<vb?-1:va>vb?1:0)*(curSort.asc?1:-1);
+  });
+  return list;
+}
+
+function renderUserTable(){
+  const users = getFilteredUsers();
+  const ta = document.getElementById('table-area');
+  if(!users.length){ ta.innerHTML=`<div class="empty"><i class="ti ti-users"></i><h3>No users found</h3><p>No accounts match your current filters.<br>Try adjusting the filter or selecting a different OU.</p></div>`; return; }
+  ta.innerHTML = `<table class="utable">
+    <thead><tr>
+      <th width="34"><input type="checkbox"/></th>
+      <th onclick="sortUsers('name')">Name / Login</th>
+      <th>Status</th><th>Type</th><th>Department / Title</th>
+      <th onclick="sortUsers('lastLogin')">Last Login</th>
+      <th>MFA</th><th>Pwd Expiry</th><th>Groups</th><th>Actions</th>
+    </tr></thead>
+    <tbody>${users.map(u => userRow(u)).join('')}</tbody>
+  </table>`;
+}
+function sortUsers(col){ if(curSort.col===col) curSort.asc=!curSort.asc; else{curSort.col=col;curSort.asc=true;} renderMainContent(); }
+
+function userRow(u){
+  const c = getColor(u.name);
+  const initials = u.name.split(' ').map(x=>x[0]).join('').slice(0,2);
+  return `<tr onclick="openUser('${u.id}')" class="${curUser&&curUser.id===u.id?'selected':''}">
+    <td><input type="checkbox" onclick="event.stopPropagation()"/></td>
+    <td><div class="user-cell">
+      <div class="u-avatar" style="background:${c.bg};color:${c.fg}">${initials}</div>
+      <div><div class="u-name">${u.name}</div><div class="u-login">${u.login}@corp.local</div></div>
+    </div></td>
+    <td>${statusBadge(u)}</td>
+    <td>${typeBadge(u.type)}</td>
+    <td><div style="font-size:12px;font-weight:500">${u.dept}</div><div style="font-size:11px;color:var(--txt3)">${u.title}</div></td>
+    <td class="last-login">${u.lastLogin}</td>
+    <td>${u.mfa?'<span style="color:var(--green);font-size:13px"><i class="ti ti-shield-check"></i></span>':'<span style="color:var(--red);font-size:13px"><i class="ti ti-shield-x"></i></span>'}</td>
+    <td class="last-login" style="color:${u.pwdExpiry==='Expired'?'var(--red)':u.pwdExpiry==='Never'?'var(--txt3)':'var(--txt)'}">${u.pwdExpiry}</td>
+    <td style="font-size:11px;color:var(--txt3)">${u.groups.length} groups</td>
+    <td><div class="act-col">
+      <button class="btn btn-xs" onclick="event.stopPropagation();openModal('reset-pwd','${u.id}')" title="Reset Password"><i class="ti ti-key"></i></button>
+      ${u.status==='locked'?`<button class="btn btn-xs btn-success" onclick="event.stopPropagation();unlockUser('${u.id}')" title="Unlock"><i class="ti ti-lock-open"></i></button>`:''}
+      ${u.status==='enabled'?`<button class="btn btn-xs btn-warning" onclick="event.stopPropagation();disableUser('${u.id}')" title="Disable"><i class="ti ti-user-off"></i></button>`:''}
+      ${u.status==='disabled'?`<button class="btn btn-xs btn-success" onclick="event.stopPropagation();enableUser('${u.id}')" title="Enable"><i class="ti ti-user-check"></i></button>`:''}
+    </div></td>
+  </tr>`;
+}
+
+function statusBadge(u){
+  if(u.status==='locked') return '<span class="status-dot s-locked"><i class="ti ti-lock" style="font-size:11px"></i>Locked</span>';
+  if(u.status==='disabled') return '<span class="status-dot s-disabled"><i class="ti ti-user-off" style="font-size:11px"></i>Disabled</span>';
+  if(u.status==='expired'||u.pwdExpiry==='Expired') return '<span class="status-dot s-expired"><i class="ti ti-clock" style="font-size:11px"></i>Pwd Expired</span>';
+  return '<span class="status-dot s-enabled"><i class="ti ti-check" style="font-size:11px"></i>Enabled</span>';
+}
+function typeBadge(t){ const m={user:'<span class="tag tag-user">User</span>',svc:'<span class="tag tag-svc">Service Acct</span>',guest:'<span class="tag tag-guest">Guest</span>',admin:'<span class="tag tag-admin">Admin</span>'}; return m[t]||m.user; }
+
+function renderGroupTable(){
+  const ta = document.getElementById('table-area');
+  ta.innerHTML = `<table class="utable">
+    <thead><tr><th>#</th><th>Group Name</th><th>Type</th><th>Scope</th><th>Members</th><th>Description</th><th>Actions</th></tr></thead>
+    <tbody>${GROUPS.map(g=>`<tr onclick="toast('Viewing group: ${g.name}','info')">
+      <td style="font-family:var(--mono);font-size:11px;color:var(--txt3)">${g.id}</td>
+      <td><div style="font-weight:600;color:var(--txt)">${g.name}</div></td>
+      <td><span class="tag ${g.type==='Security'?'tag-user':'tag-guest'}">${g.type}</span></td>
+      <td style="font-size:12px;color:var(--txt3)">${g.scope}</td>
+      <td style="font-family:var(--mono);font-size:12px;color:var(--blue)">${g.members}</td>
+      <td style="font-size:12px;color:var(--txt3);max-width:200px">${g.description}</td>
+      <td><div class="act-col">
+        <button class="btn btn-xs" onclick="event.stopPropagation();openModal('group-members','${g.id}')"><i class="ti ti-users"></i>Members</button>
+        <button class="btn btn-xs" onclick="event.stopPropagation();toast('Editing: ${g.name}','info')"><i class="ti ti-edit"></i></button>
+      </div></td>
+    </tr>`).join('')}</tbody>
+  </table>`;
+}
+
+function renderComputerTable(){
+  const ta = document.getElementById('table-area');
+  ta.innerHTML = `<table class="utable">
+    <thead><tr><th>Name</th><th>Type</th><th>OS</th><th>User</th><th>Status</th><th>Last Seen</th><th>Intune</th><th>BitLocker</th><th>Actions</th></tr></thead>
+    <tbody>${COMPUTERS.map(c=>`<tr onclick="toast('Computer: ${c.name}','info')">
+      <td style="font-family:var(--mono);font-weight:600;color:var(--blue)">${c.name}</td>
+      <td><span class="tag tag-user">${c.type}</span></td>
+      <td style="font-size:12px;color:var(--txt2)">${c.os}</td>
+      <td style="font-family:var(--mono);font-size:12px">${c.user}</td>
+      <td><span class="status-dot ${c.status==='Online'?'s-enabled':'s-disabled'}">${c.status}</span></td>
+      <td class="last-login">${c.lastSeen}</td>
+      <td>${c.intune?'<i class="ti ti-cloud-check" style="color:var(--green);font-size:16px"></i>':'<i class="ti ti-cloud-x" style="color:var(--txt3);font-size:16px"></i>'}</td>
+      <td>${c.bitlocker?'<i class="ti ti-shield-check" style="color:var(--green);font-size:16px"></i>':'<i class="ti ti-shield-x" style="color:var(--red);font-size:16px"></i>'}</td>
+      <td><div class="act-col">
+        <button class="btn btn-xs" onclick="event.stopPropagation();toast('Opening remote session to ${c.name}','info')"><i class="ti ti-screen-share"></i>RDP</button>
+        <button class="btn btn-xs" onclick="event.stopPropagation();toast('Pinging ${c.name}…','info')"><i class="ti ti-wifi"></i>Ping</button>
+      </div></td>
+    </tr>`).join('')}</tbody>
+  </table>`;
+}
+
+/* ══ DETAIL PANEL ══ */
+function openUser(id){
+  const u = USERS.find(x=>x.id===id); if(!u) return;
+  curUser = u;
+  renderMainContent();
+  const dp = document.getElementById('detail-panel');
+  dp.classList.add('open');
+  renderDetailPanel();
+}
+function closeDetailPanel(){ document.getElementById('detail-panel').classList.remove('open'); curUser=null; }
+
+function renderDetailPanel(){
+  const u = curUser; if(!u) return;
+  const c = getColor(u.name);
+  const initials = u.name.split(' ').map(x=>x[0]).join('').slice(0,2);
+  const linkedTickets = ITSM_TICKETS.filter(t=>u.tickets.includes(t.id));
+  const scroll = document.getElementById('dp-scroll');
+  scroll.innerHTML = `
+    <div class="dp-hero">
+      <div class="dp-hero-top">
+        <div class="dp-avatar-lg" style="background:${c.bg};color:${c.fg}">${initials}</div>
+        <button class="dp-close" onclick="closeDetailPanel()"><i class="ti ti-x"></i></button>
+      </div>
+      <div class="dp-fullname">${u.name}</div>
+      <div class="dp-login">${u.login}@${DOMAIN}</div>
+      <div class="dp-dept">${u.title} · ${u.dept}</div>
+      <div class="dp-badges">${statusBadge(u)}${typeBadge(u.type)}${u.mfa?'<span class="tag tag-user"><i class="ti ti-shield-check" style="font-size:10px"></i>MFA</span>':'<span class="tag tag-svc" style="border-color:#4a1a1a;background:var(--red-dim);color:var(--red)"><i class="ti ti-shield-x" style="font-size:10px"></i>No MFA</span>'}${linkedTickets.length?`<span class="tag tag-admin" style="cursor:pointer" onclick="showDPTab('tickets',document.querySelector('.dp-tab:nth-child(4)'))"><i class="ti ti-ticket" style="font-size:10px"></i>${linkedTickets.length} ticket${linkedTickets.length>1?'s':''}</span>`:''}</div>
+    </div>
+    <div class="dp-tabs">
+      <div class="dp-tab active" onclick="showDPTab('details',this)">Details</div>
+      <div class="dp-tab" onclick="showDPTab('groups',this)">Groups (${u.groups.length})</div>
+      <div class="dp-tab" onclick="showDPTab('tickets',this)">Tickets (${linkedTickets.length})</div>
+      <div class="dp-tab" onclick="showDPTab('audit',this)">Audit</div>
+    </div>
+    <div class="dp-body" id="dp-body"></div>`;
+  showDPTab('details', scroll.querySelector('.dp-tab'));
+  renderDPActions();
+}
+function showDPTab(tab,el){
+  curDPTab = tab;
+  document.querySelectorAll('.dp-tab').forEach(t=>t.classList.remove('active'));
+  if(el) el.classList.add('active');
+  const u = curUser; if(!u) return;
+  const body = document.getElementById('dp-body'); if(!body) return;
+  const linkedTickets = ITSM_TICKETS.filter(t=>u.tickets.includes(t.id));
+  if(tab==='details') body.innerHTML = `
+    <div class="dp-sec"><div class="dp-sec-title">Account Information</div>
+      ${row('Username',u.login+'@'+DOMAIN)}${row('Email',u.email)}${row('Phone',u.phone)}
+      ${row('OU','CN='+u.login+',OU='+u.ou.replace('ou-','')+',DC=corp,DC=local')}
+      ${row('Object Class','User')}${row('Created',u.created)}${row('Manager',u.manager)}
+    </div>
+    <div class="dp-sec"><div class="dp-sec-title">Account Status</div>
+      ${row('Status',statusBadge(u))}${row('Locked',u.locked?'<span style="color:var(--red)">Yes — Locked</span>':'No')}
+      ${row('Password Expiry',`<span style="color:${u.pwdExpiry==='Expired'?'var(--red)':u.pwdExpiry==='Never'?'var(--txt3)':'var(--txt)'}">${u.pwdExpiry}</span>`)}
+      ${row('Pwd Never Expires',u.pwdNeverExpires?'Yes':'No')}${row('MFA Enrolled',u.mfa?'<span style="color:var(--green)">Yes</span>':'<span style="color:var(--red)">No — follow up</span>')}
+      ${row('Account Expiry',u.expires)}${row('Last Login',u.lastLogin)}
+    </div>
+    ${u.notes?`<div class="dp-sec"><div class="dp-sec-title">Notes</div><div style="font-size:12px;color:var(--txt2);background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);padding:10px 12px;line-height:1.7">${u.notes}</div></div>`:''}`;
+  else if(tab==='groups') body.innerHTML = `
+    <div class="dp-sec"><div class="dp-sec-title">Group Membership (${u.groups.length})</div>
+      ${u.groups.length?`<div class="groups-wrap">${u.groups.map(g=>`<span class="group-chip" onclick="toast('Group: ${g}','info')"><i class="ti ti-users" style="font-size:12px"></i>${g}</span>`).join('')}</div>`:'<p style="font-size:12px;color:var(--txt3)">No group memberships.</p>'}
+      <div style="margin-top:12px;display:flex;gap:7px">
+        <button class="btn btn-sm btn-success" onclick="openModal('add-group','${u.id}')"><i class="ti ti-plus"></i>Add to Group</button>
+        <button class="btn btn-sm btn-danger" onclick="openModal('remove-group','${u.id}')"><i class="ti ti-minus"></i>Remove</button>
+      </div>
+    </div>`;
+  else if(tab==='tickets') body.innerHTML = `
+    <div class="dp-sec"><div class="dp-sec-title">Linked ITSM Tickets (${linkedTickets.length})</div>
+      ${linkedTickets.length?linkedTickets.map(t=>`<div class="ticket-item">
+        <div class="ticket-ico" style="background:${t.pri==='Critical'?'var(--red-dim)':t.pri==='High'?'var(--orange-dim)':'var(--blue-dim)'}"><i class="ti ti-ticket" style="color:${t.pri==='Critical'?'var(--red)':t.pri==='High'?'var(--orange)':'var(--blue)'};font-size:14px"></i></div>
+        <div><div class="ticket-id">${t.id}</div><div class="ticket-title">${t.title}</div><div class="ticket-meta">${t.pri} · ${t.status} · ${t.age}</div></div>
+      </div>`).join(''):`<p style="font-size:12px;color:var(--txt3)">No linked tickets for this user.</p>`}
+      <button class="btn btn-sm" style="margin-top:10px" onclick="openSync()"><i class="ti ti-refresh"></i>View All Tickets</button>
+    </div>`;
+  else if(tab==='audit') body.innerHTML = `
+    <div class="dp-sec"><div class="dp-sec-title">Account Audit Log</div>
+      ${AUDIT_LOG.slice(0,4).map(a=>`<div class="audit-entry">
+        <div class="audit-ico" style="background:${a.bg}"><i class="ti ${a.ico}" style="color:${a.fg}"></i></div>
+        <div style="flex:1"><div class="audit-action">${a.action}</div><div class="audit-detail">${a.detail}</div></div>
+        <div class="audit-time">${a.time}</div>
+      </div>`).join('')}
+    </div>`;
+}
+function row(label,val){ return `<div class="dp-row"><span class="dp-label">${label}</span><span class="dp-val normal">${val}</span></div>`; }
+
+function renderDPActions(){
+  const u = curUser; if(!u) return;
+  const lockBtn = u.locked
+    ? `<div class="qa-btn green" onclick="unlockUser('${u.id}')"><i class="ti ti-lock-open"></i>Unlock Account</div>`
+    : `<div class="qa-btn orange" onclick="openModal('lock-user','${u.id}')"><i class="ti ti-lock"></i>Lock Account</div>`;
+  const enableBtn = u.status==='disabled'
+    ? `<div class="qa-btn green" onclick="enableUser('${u.id}')"><i class="ti ti-user-check"></i>Enable Account</div>`
+    : `<div class="qa-btn red" onclick="disableUser('${u.id}')"><i class="ti ti-user-off"></i>Disable Account</div>`;
+  document.getElementById('dp-actions').innerHTML = `
+    <div class="dp-actions-title">Quick Actions</div>
+    <div class="qa-grid">
+      <div class="qa-btn blue" onclick="openModal('reset-pwd','${u.id}')"><i class="ti ti-key"></i>Reset Password</div>
+      ${lockBtn}
+      ${enableBtn}
+      <div class="qa-btn blue" onclick="openModal('add-group','${u.id}')"><i class="ti ti-users"></i>Add to Group</div>
+      <div class="qa-btn orange" onclick="openModal('move-ou','${u.id}')"><i class="ti ti-folder-open"></i>Move to OU</div>
+      <div class="qa-btn" onclick="openModal('edit-props','${u.id}')"><i class="ti ti-edit"></i>Edit Properties</div>
+      <div class="qa-btn yellow" onclick="openModal('set-expiry','${u.id}')"><i class="ti ti-calendar"></i>Set Account Expiry</div>
+      <div class="qa-btn red" onclick="openModal('delete-user','${u.id}')"><i class="ti ti-trash"></i>Delete Account</div>
+    </div>`;
+}
+
+/* ══ USER ACTIONS ══ */
+function unlockUser(id){
+  const u = USERS.find(x=>x.id===id); if(!u) return;
+  u.status='enabled'; u.locked=false;
+  AUDIT_LOG.unshift({ico:'ti-lock-open',bg:'var(--green-dim)',fg:'var(--green)',action:'Account Unlocked',detail:`${u.login} — Unlocked by YO`,time:'Just now'});
+  renderMainContent(); renderStatsBar();
+  if(curUser&&curUser.id===id) renderDetailPanel();
+  toast(`${u.name} (${u.login}) unlocked successfully.`,'success');
+}
+function disableUser(id){
+  const u = USERS.find(x=>x.id===id); if(!u) return;
+  u.status='disabled';
+  AUDIT_LOG.unshift({ico:'ti-user-off',bg:'var(--red-dim)',fg:'var(--red)',action:'Account Disabled',detail:`${u.login} — Disabled by YO`,time:'Just now'});
+  renderMainContent(); renderStatsBar();
+  if(curUser&&curUser.id===id) renderDetailPanel();
+  toast(`${u.name} disabled. Remember to revoke M365 sessions in Azure AD.`,'warning');
+}
+function enableUser(id){
+  const u = USERS.find(x=>x.id===id); if(!u) return;
+  u.status='enabled';
+  AUDIT_LOG.unshift({ico:'ti-user-check',bg:'var(--green-dim)',fg:'var(--green)',action:'Account Enabled',detail:`${u.login} — Enabled by YO`,time:'Just now'});
+  renderMainContent(); renderStatsBar();
+  if(curUser&&curUser.id===id) renderDetailPanel();
+  toast(`${u.name} re-enabled successfully.`,'success');
+}
+
+/* ══ GLOBAL SEARCH ══ */
+function globalSearch(q){
+  if(!q||q.length<2) return;
+  const u = USERS.find(x=>x.name.toLowerCase().includes(q.toLowerCase())||x.login.toLowerCase().includes(q.toLowerCase()));
+  if(u){ openUser(u.id); toast('User found: '+u.name,'info'); return; }
+  toast('No results found for "'+q+'"','warning');
+}
+
+/* ══ MODAL ══ */
+function openModal(type,id){
+  const u = USERS.find(x=>x.id===id)||null;
+  const configs = {
+    'reset-pwd':{
+      title:'Reset Password'+(u?' — '+u.name:''),sub:u?`Account: ${u.login}@${DOMAIN} · ${u.dept}`:'',
+      body:`<div class="callout warn"><i class="ti ti-alert-triangle"></i><div><strong>Security requirement:</strong> Verify user identity BEFORE resetting. Use Employee ID + one additional factor (manager name, payroll last 4, or 2FA code).</div></div>
+        <div class="fgrp"><label class="flbl">Identity Verification Method Used</label><select class="fselect" id="m-idv"><option>Employee ID + Manager name</option><option>Employee ID + Payroll last 4 digits</option><option>Employee ID + 2FA code</option></select></div>
+        <div class="fgrp"><label class="flbl">New Temporary Password</label><input class="finput" id="m-pwd" type="password" placeholder="Min 8 chars, upper, lower, number, symbol…" oninput="checkPwdStrength(this.value)"/><div class="pwd-strength"><div class="pwd-seg" id="ps1"></div><div class="pwd-seg" id="ps2"></div><div class="pwd-seg" id="ps3"></div><div class="pwd-seg" id="ps4"></div></div><div class="pwd-lbl" id="pwd-lbl">Enter a password</div></div>
+        <label class="checkbox-row"><input type="checkbox" id="m-force" checked/> User must change password at next logon (required)</label>
+        <label class="checkbox-row"><input type="checkbox" id="m-notify"/> Send notification email to user</label>`,
+      btns:`<button class="btn" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="submitReset('${id}')"><i class="ti ti-key"></i>Reset Password</button>`
+    },
+    'new-user':{
+      title:'Create New User Account',sub:'Fill all required fields. Account will be created in the selected OU.',
+      body:`<div class="callout info"><i class="ti ti-info-circle"></i><div>Confirm you have <strong>written manager and HR approval</strong> before creating this account. Unauthorised accounts violate compliance policy.</div></div>
+        <div class="frow2"><div class="fgrp"><label class="flbl">First Name *</label><input class="finput" placeholder="First name…"/></div><div class="fgrp"><label class="flbl">Last Name *</label><input class="finput" placeholder="Last name…"/></div></div>
+        <div class="frow2"><div class="fgrp"><label class="flbl">Login Name *</label><input class="finput" id="m-login" placeholder="f.lastname"/></div><div class="fgrp"><label class="flbl">Email *</label><input class="finput" placeholder="f.lastname@corp.local"/></div></div>
+        <div class="frow2"><div class="fgrp"><label class="flbl">Department *</label><select class="fselect" style="width:100%"><option>Finance</option><option>HR</option><option>Sales</option><option>Legal</option><option>IT</option><option>Engineering</option><option>Operations</option><option>Management</option></select></div><div class="fgrp"><label class="flbl">Job Title</label><input class="finput" placeholder="Job title…"/></div></div>
+        <div class="frow2"><div class="fgrp"><label class="flbl">Organisational Unit *</label><select class="fselect" style="width:100%">${OUs.filter(o=>!o.children||o.id==='ou-svc').map(o=>`<option value="${o.id}">${o.name}</option>`).join('')}</select></div><div class="fgrp"><label class="flbl">Manager</label><input class="finput" placeholder="Manager name…"/></div></div>
+        <div class="fgrp"><label class="flbl">Initial Groups to Add</label><input class="finput" placeholder="e.g. All-Staff, VPN-Users, Finance-Team…"/></div>
+        <label class="checkbox-row"><input type="checkbox" checked/> User must change password at next logon</label>
+        <label class="checkbox-row"><input type="checkbox"/> Send welcome email with IT portal link</label>`,
+      btns:`<button class="btn" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="submitNewUser()"><i class="ti ti-user-plus"></i>Create Account</button>`
+    },
+    'lock-user':{
+      title:'Lock Account'+(u?' — '+u.name:''),sub:u?'Locking will immediately prevent login on all systems.':'',
+      body:`<div class="callout danger"><i class="ti ti-alert-triangle"></i><div><strong>Confirm:</strong> Locking this account will immediately prevent ${u?.name||'this user'} from logging in to any system. Use only for security incidents or compliance holds.</div></div>
+        <div class="fgrp"><label class="flbl">Reason for Locking</label><select class="fselect" style="width:100%"><option>Security incident investigation</option><option>Compliance hold</option><option>Suspicious activity detected</option><option>Management request</option><option>Other</option></select></div>
+        <div class="fgrp"><label class="flbl">Notes (will appear in audit log)</label><textarea class="ftarea" style="min-height:70px" placeholder="Describe why this account is being locked…"></textarea></div>`,
+      btns:`<button class="btn" onclick="closeModal()">Cancel</button><button class="btn btn-danger" onclick="disableUser('${id}');closeModal()"><i class="ti ti-lock"></i>Lock Account</button>`
+    },
+    'delete-user':{
+      title:'Delete User Account',sub:u?`This will permanently delete ${u.login}@${DOMAIN}.`:'',
+      body:`<div class="callout danger"><i class="ti ti-trash"></i><div><strong>Irreversible action!</strong> Deleting an AD account is permanent. For offboarding, best practice is to DISABLE the account first and retain it for 90 days. Only delete with explicit manager + IT Manager approval.</div></div>
+        <div class="callout warn"><i class="ti ti-alert-triangle"></i><div>Have you: transferred mailbox data? Transferred OneDrive? Removed app access? Collected physical assets? If not — stop and complete offboarding checklist first.</div></div>
+        <div class="fgrp"><label class="flbl">Type the username to confirm</label><input class="finput" id="del-confirm" placeholder="${u?.login||'username'}"/></div>`,
+      btns:`<button class="btn" onclick="closeModal()">Cancel</button><button class="btn btn-danger" onclick="confirmDelete('${id}')"><i class="ti ti-trash"></i>Permanently Delete</button>`
+    },
+    'add-group':{
+      title:'Add to Security Group'+(u?' — '+u.name:''),sub:'Select one or more groups to add this user to.',
+      body:`<div class="fgrp"><label class="flbl">Available Groups</label><div style="display:flex;flex-direction:column;gap:5px;max-height:260px;overflow-y:auto">${GROUPS.filter(g=>!u?.groups.includes(g.name)).map(g=>`<label class="checkbox-row"><input type="checkbox" data-group="${g.name}"/><div><div style="font-weight:600">${g.name}</div><div style="font-size:11px;color:var(--txt3)">${g.description}</div></div></label>`).join('')}</div></div>
+        <div class="fgrp"><label class="flbl">Business Justification</label><textarea class="ftarea" style="min-height:60px" placeholder="Why does this user need access? Reference the ticket number if applicable…"></textarea></div>`,
+      btns:`<button class="btn" onclick="closeModal()">Cancel</button><button class="btn btn-success" onclick="submitAddGroup('${id}')"><i class="ti ti-check"></i>Add to Groups</button>`
+    },
+    'remove-group':{
+      title:'Remove from Groups'+(u?' — '+u.name:''),sub:'Select groups to remove this user from.',
+      body:`<div class="callout warn"><i class="ti ti-alert-triangle"></i><div>Removing a user from a group immediately revokes all access granted by that group membership. Confirm this is required.</div></div>
+        <div style="display:flex;flex-direction:column;gap:5px;max-height:280px;overflow-y:auto">${(u?.groups||[]).map(g=>`<label class="checkbox-row"><input type="checkbox" data-group="${g}"/><span>${g}</span></label>`).join('')}</div>`,
+      btns:`<button class="btn" onclick="closeModal()">Cancel</button><button class="btn btn-danger" onclick="submitRemoveGroup('${id}')"><i class="ti ti-check"></i>Remove Selected</button>`
+    },
+    'move-ou':{
+      title:'Move to Organisational Unit'+(u?' — '+u.name:''),sub:'Move this account to a different OU.',
+      body:`<div class="fgrp"><label class="flbl">Target Organisational Unit</label><select class="fselect" style="width:100%" id="m-target-ou">${OUs.map(o=>`<option value="${o.id}" ${o.id===u?.ou?'selected':''}>${o.name}</option>`).join('')}</select></div>
+        <div class="fgrp"><label class="flbl">Reason</label><input class="finput" placeholder="e.g. Department transfer, offboarding, contractor conversion…"/></div>`,
+      btns:`<button class="btn" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="submitMoveOU('${id}')"><i class="ti ti-folder-open"></i>Move Account</button>`
+    },
+    'edit-props':{
+      title:'Edit User Properties'+(u?' — '+u.name:''),sub:'Update account attributes.',
+      body:`<div class="frow2"><div class="fgrp"><label class="flbl">Display Name</label><input class="finput" value="${u?.name||''}"/></div><div class="fgrp"><label class="flbl">Job Title</label><input class="finput" value="${u?.title||''}"/></div></div>
+        <div class="frow2"><div class="fgrp"><label class="flbl">Department</label><input class="finput" value="${u?.dept||''}"/></div><div class="fgrp"><label class="flbl">Phone Extension</label><input class="finput" value="${u?.phone||''}"/></div></div>
+        <div class="fgrp"><label class="flbl">Manager</label><input class="finput" value="${u?.manager||''}"/></div>
+        <div class="fgrp"><label class="flbl">Notes</label><textarea class="ftarea" style="min-height:70px" placeholder="Internal IT notes about this account…">${u?.notes||''}</textarea></div>
+        <label class="checkbox-row"><input type="checkbox" ${u?.pwdNeverExpires?'checked':''}/> Password never expires</label>`,
+      btns:`<button class="btn" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="closeModal();toast('Properties saved successfully.','success')"><i class="ti ti-device-floppy"></i>Save Changes</button>`
+    },
+    'set-expiry':{
+      title:'Set Account Expiry'+(u?' — '+u.name:''),sub:'Use for contractors, temp workers, or time-limited access.',
+      body:`<div class="callout info"><i class="ti ti-info-circle"></i><div>Setting an account expiry automatically disables the account at midnight on the expiry date. Useful for contractors and temporary workers.</div></div>
+        <div class="fgrp"><label class="flbl">Account Expires On</label><input class="finput" type="date" id="m-expiry"/></div>
+        <div class="fgrp"><label class="flbl">Reason</label><select class="fselect" style="width:100%"><option>Contractor — contract end date</option><option>Temporary worker</option><option>Project-based access</option><option>Other</option></select></div>`,
+      btns:`<button class="btn" onclick="closeModal()">Cancel</button><button class="btn btn-warning" onclick="closeModal();toast('Account expiry set.','warning')"><i class="ti ti-calendar"></i>Set Expiry</button>`
+    },
+    'bulk-unlock':{
+      title:'Bulk Account Unlock',sub:'Unlock multiple locked accounts at once.',
+      body:`<div class="callout warn"><i class="ti ti-alert-triangle"></i><div>You must verify the identity of EACH user before unlocking. Bulk unlock without verification is a security policy violation.</div></div>
+        <div style="display:flex;flex-direction:column;gap:6px">${USERS.filter(u=>u.status==='locked').map(u=>`<label class="checkbox-row" style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);padding:9px 12px"><input type="checkbox" data-uid="${u.id}"/><div><div style="font-weight:600">${u.name} (${u.login})</div><div style="font-size:11px;color:var(--txt3)">${u.dept} · Locked: ${u.lastLogin}</div></div></label>`).join('')||'<p style="color:var(--txt3);font-size:13px">No locked accounts found.</p>'}</div>`,
+      btns:`<button class="btn" onclick="closeModal()">Cancel</button><button class="btn btn-success" onclick="submitBulkUnlock()"><i class="ti ti-lock-open"></i>Unlock Selected</button>`
+    },
+    'import-users':{
+      title:'Import Users from CSV',sub:'Upload a CSV file to create multiple accounts.',
+      body:`<div class="callout info"><i class="ti ti-file-import"></i><div>CSV must include columns: FirstName, LastName, Email, Department, JobTitle, Manager, OU. Download the <strong>template</strong> to get started.</div></div>
+        <div class="fgrp"><label class="flbl">Upload CSV File</label><input class="finput" type="file" accept=".csv"/></div>
+        <div class="fgrp"><label class="flbl">Default Settings for Imported Users</label><select class="fselect" style="width:100%"><option>Must change password at first login</option><option>Admin sets password — no forced change</option></select></div>
+        <div class="fgrp"><label class="flbl">Add to Groups (applied to all imported users)</label><input class="finput" placeholder="e.g. All-Staff, VPN-Users…"/></div>`,
+      btns:`<button class="btn" onclick="closeModal()">Cancel</button><button class="btn btn-outline" onclick="toast('Template downloaded','info')"><i class="ti ti-download"></i>Download Template</button><button class="btn btn-primary" onclick="closeModal();toast('Import initiated — 0 users queued','info')"><i class="ti ti-upload"></i>Import</button>`
+    },
+    'new-group':{
+      title:'Create Security Group',sub:'Create a new Active Directory security or distribution group.',
+      body:`<div class="fgrp"><label class="flbl">Group Name *</label><input class="finput" placeholder="e.g. Finance-Reporting-RO"/></div>
+        <div class="frow2"><div class="fgrp"><label class="flbl">Group Type</label><select class="fselect" style="width:100%"><option>Security</option><option>Distribution</option></select></div><div class="fgrp"><label class="flbl">Group Scope</label><select class="fselect" style="width:100%"><option>Global</option><option>Domain Local</option><option>Universal</option></select></div></div>
+        <div class="fgrp"><label class="flbl">Description</label><input class="finput" placeholder="What is this group used for?"/></div>
+        <div class="fgrp"><label class="flbl">Organisational Unit</label><select class="fselect" style="width:100%">${OUs.map(o=>`<option value="${o.id}">${o.name}</option>`).join('')}</select></div>
+        <div class="fgrp"><label class="flbl">Initial Members</label><input class="finput" placeholder="e.g. p.mehta, r.kumar (comma separated logins)"/></div>`,
+      btns:`<button class="btn" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="closeModal();toast('Security group created successfully.','success')"><i class="ti ti-check"></i>Create Group</button>`
+    },
+    'group-members':{
+      title:'Group Members',sub:'View and manage group membership.',
+      body:`<div class="fi" style="margin-bottom:12px"><i class="ti ti-search"></i><input placeholder="Filter members…"/></div>
+        <div style="max-height:300px;overflow-y:auto">${USERS.slice(0,8).map(u=>`<div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border)"><div class="u-avatar" style="background:${getColor(u.name).bg};color:${getColor(u.name).fg};width:26px;height:26px;font-size:9px">${u.name.split(' ').map(x=>x[0]).join('').slice(0,2)}</div><div style="flex:1"><div style="font-size:12px;font-weight:600">${u.name}</div><div style="font-size:11px;color:var(--txt3);font-family:var(--mono)">${u.login}@${DOMAIN}</div></div><button class="btn btn-xs btn-danger" onclick="toast('${u.name} removed from group','warning')"><i class="ti ti-minus"></i></button></div>`).join('')}</div>`,
+      btns:`<button class="btn" onclick="closeModal()">Close</button><button class="btn btn-success" onclick="closeModal();toast('Add member flow opened','info')"><i class="ti ti-plus"></i>Add Member</button>`
+    },
+  };
+  const cfg = configs[type]||{title:type,sub:'',body:'',btns:`<button class="btn" onclick="closeModal()">Close</button>`};
+  document.getElementById('modal-hdr').innerHTML=`<div><div class="modal-title">${cfg.title}</div>${cfg.sub?`<div class="modal-sub">${cfg.sub}</div>`:''}</div><button class="modal-close" onclick="closeModal()"><i class="ti ti-x"></i></button>`;
+  document.getElementById('modal-body').innerHTML=cfg.body;
+  document.getElementById('modal-ftr').innerHTML=cfg.btns;
+  document.getElementById('modal-overlay').classList.add('show');
+}
+function closeModal(){ document.getElementById('modal-overlay').classList.remove('show'); }
+function closeMO(e){ if(e.target===document.getElementById('modal-overlay')) closeModal(); }
+
+/* Modal submit handlers */
+function submitReset(id){
+  const u = USERS.find(x=>x.id===id); if(!u) return;
+  const pwd = document.getElementById('m-pwd')?.value||'';
+  if(!pwd||pwd.length<8){ toast('Password does not meet minimum requirements (8+ chars, mixed case, number, symbol).','error'); return; }
+  u.pwdExpiry = '90 days';
+  if(u.status==='locked'){ u.status='enabled'; u.locked=false; }
+  AUDIT_LOG.unshift({ico:'ti-key',bg:'var(--blue-dim)',fg:'var(--blue)',action:'Password Reset',detail:`${u.login} — Password reset by YO, must change at next logon`,time:'Just now'});
+  renderMainContent(); renderStatsBar();
+  if(curUser&&curUser.id===id) renderDetailPanel();
+  closeModal();
+  toast(`Password reset for ${u.name}. Communicate verbally — never via email.`,'success');
+}
+function submitNewUser(){
+  closeModal();
+  toast('User account created. M365 license must be assigned separately in admin.microsoft.com.','success');
+}
+function submitAddGroup(id){
+  const u = USERS.find(x=>x.id===id); if(!u) return;
+  const checked = document.querySelectorAll('[data-group]:checked');
+  checked.forEach(c=>{ if(!u.groups.includes(c.dataset.group)) u.groups.push(c.dataset.group); });
+  AUDIT_LOG.unshift({ico:'ti-users',bg:'var(--purple-dim)',fg:'var(--purple)',action:'Group Membership Added',detail:`${u.login} — ${checked.length} group(s) added by YO`,time:'Just now'});
+  closeModal(); if(curUser&&curUser.id===id) renderDetailPanel();
+  toast(`${u.name} added to ${checked.length} group(s). Changes take effect within 15 minutes.`,'success');
+}
+function submitRemoveGroup(id){
+  const u = USERS.find(x=>x.id===id); if(!u) return;
+  const checked = document.querySelectorAll('[data-group]:checked');
+  checked.forEach(c=>{ u.groups = u.groups.filter(g=>g!==c.dataset.group); });
+  closeModal(); if(curUser&&curUser.id===id) renderDetailPanel();
+  toast(`${u.name} removed from ${checked.length} group(s).`,'warning');
+}
+function submitMoveOU(id){
+  const u = USERS.find(x=>x.id===id); if(!u) return;
+  const target = document.getElementById('m-target-ou')?.value||'';
+  if(target) u.ou = target;
+  closeModal(); renderMainContent();
+  if(curUser&&curUser.id===id) renderDetailPanel();
+  toast(`${u.name} moved to ${OUs.find(o=>o.id===target)?.name||target}.`,'success');
+}
+function confirmDelete(id){
+  const u = USERS.find(x=>x.id===id); if(!u) return;
+  const confirm = document.getElementById('del-confirm')?.value||'';
+  if(confirm!==u.login){ toast('Username does not match — deletion cancelled.','error'); return; }
+  const idx = USERS.findIndex(x=>x.id===id);
+  if(idx>-1) USERS.splice(idx,1);
+  closeModal(); closeDetailPanel(); renderMainContent(); renderStatsBar();
+  toast(`${u.name} permanently deleted from Active Directory.`,'warning');
+}
+function submitBulkUnlock(){
+  const checked = document.querySelectorAll('[data-uid]:checked');
+  checked.forEach(c=>{ const u=USERS.find(x=>x.id===c.dataset.uid); if(u){u.status='enabled';u.locked=false;} });
+  closeModal(); renderMainContent(); renderStatsBar();
+  toast(`${checked.length} account(s) unlocked.`,'success');
+}
+
+/* Password strength checker */
+function checkPwdStrength(pwd){
+  let score = 0;
+  if(pwd.length>=8) score++;
+  if(/[A-Z]/.test(pwd)&&/[a-z]/.test(pwd)) score++;
+  if(/[0-9]/.test(pwd)) score++;
+  if(/[^A-Za-z0-9]/.test(pwd)) score++;
+  const colors=['var(--red)','var(--orange)','var(--yellow)','var(--green)'];
+  const labels=['Weak','Fair','Good','Strong'];
+  for(let i=1;i<=4;i++){
+    const seg=document.getElementById('ps'+i);
+    if(seg) seg.style.background = i<=score ? colors[score-1] : 'var(--border)';
+  }
+  const lbl=document.getElementById('pwd-lbl');
+  if(lbl) lbl.textContent = score>0?labels[score-1]+' password':'Enter a password';
+}
+
+/* ══ ITSM SYNC DRAWER ══ */
+function openSync(){
+  const body = document.getElementById('sync-body');
+  const priColors={Critical:'var(--red)',High:'var(--orange)',Medium:'var(--blue)',Low:'var(--txt3)'};
+  const statusColors={Open:'var(--red)',Resolved:'var(--green)','In Progress':'var(--orange)',Closed:'var(--txt3)'};
+  body.innerHTML = `
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:16px;padding:11px 13px;background:var(--green-dim);border:1px solid #2a4a2a;border-radius:var(--r)">
+      <i class="ti ti-check" style="color:var(--green);font-size:16px"></i>
+      <span style="font-size:12px;color:var(--green);font-weight:600">Synced with ITSM portal — ${ITSM_TICKETS.length} tickets loaded</span>
+    </div>
+    <div style="font-size:11px;font-weight:700;color:var(--txt3);text-transform:uppercase;letter-spacing:.09em;font-family:var(--mono);margin-bottom:10px">Access-Related Tickets</div>
+    ${ITSM_TICKETS.filter(t=>t.cat==='Access').map(t=>`
+      <div class="sync-ticket" onclick="toast('Opening ITSM portal for ${t.id}','info')">
+        <div class="sync-ticket-id">${t.id} — ${t.age}</div>
+        <div class="sync-ticket-title">${t.title}</div>
+        <div class="sync-ticket-meta">
+          <span class="stag" style="background:${t.pri==='Critical'?'var(--red-dim)':'var(--orange-dim)'};color:${priColors[t.pri]||'var(--blue)'};border:1px solid ${priColors[t.pri]||'var(--blue)'}">${t.pri}</span>
+          <span class="stag" style="background:var(--bg4);color:${statusColors[t.status]||'var(--blue)'};border:1px solid ${statusColors[t.status]||'var(--border)'}">${t.status}</span>
+          <span class="stag" style="background:var(--bg3);color:var(--txt3);border:1px solid var(--border)">${t.cat}</span>
+        </div>
+      </div>`).join('')}
+    <div style="font-size:11px;font-weight:700;color:var(--txt3);text-transform:uppercase;letter-spacing:.09em;font-family:var(--mono);margin:14px 0 10px">All Open Tickets</div>
+    ${ITSM_TICKETS.filter(t=>t.status!=='Resolved').map(t=>`
+      <div class="sync-ticket" onclick="toast('Ticket ${t.id}: ${t.title}','info')">
+        <div class="sync-ticket-id">${t.id} · ${t.user}</div>
+        <div class="sync-ticket-title">${t.title}</div>
+        <div class="sync-ticket-meta">
+          <span class="stag" style="background:${t.pri==='Critical'?'var(--red-dim)':t.pri==='High'?'var(--orange-dim)':'var(--blue-dim)'};color:${priColors[t.pri]||'var(--blue)'};border:1px solid ${priColors[t.pri]||'var(--blue)'}">${t.pri}</span>
+          <span class="stag" style="background:var(--bg4);color:${statusColors[t.status]||'var(--blue)'};border:1px solid var(--border)">${t.status}</span>
+        </div>
+      </div>`).join('')}
+    <div style="margin-top:16px">
+      <button class="btn btn-primary" style="width:100%" onclick="window.open('index.html','_blank');closeSync()"><i class="ti ti-external-link"></i>Open Full ITSM Portal</button>
+    </div>`;
+  document.getElementById('sync-overlay').classList.add('show');
+}
+function closeSync(){ document.getElementById('sync-overlay').classList.remove('show'); }
+
+/* Audit all */
+function showAuditAll(){
+  openModal('audit-all');
+  document.getElementById('modal-hdr').innerHTML='<div><div class="modal-title">AD Audit Log — All Events</div><div class="modal-sub">Recent Active Directory changes performed in this session.</div></div><button class="modal-close" onclick="closeModal()"><i class="ti ti-x"></i></button>';
+  document.getElementById('modal-body').innerHTML=`<div>${AUDIT_LOG.map(a=>`<div class="audit-entry"><div class="audit-ico" style="background:${a.bg}"><i class="ti ${a.ico}" style="color:${a.fg}"></i></div><div style="flex:1"><div class="audit-action">${a.action}</div><div class="audit-detail">${a.detail}</div></div><div class="audit-time">${a.time}</div></div>`).join('')}</div>`;
+  document.getElementById('modal-ftr').innerHTML='<button class="btn" onclick="closeModal()">Close</button><button class="btn btn-outline" onclick="toast(\'Audit log exported\',\'info\')"><i class="ti ti-download"></i>Export Log</button>';
+}
+
+function exportAD(){ toast('Exporting AD user list to CSV…','info'); setTimeout(()=>toast('Export complete.','success'),1600); }
+</script>
+</body>
+</html>

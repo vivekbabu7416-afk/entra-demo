@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>ServiceNow ITSM — IT Support L1 Practice Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tabler-icons/3.30.0/iconfont/tabler-icons.min.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ═══ TOP NAVIGATION ═══ -->
+<header class="topbar">
+  <div class="tb-left">
+    <button class="hamburger" onclick="toggleSidebar()" title="Toggle sidebar"><i class="ti ti-menu-2"></i></button>
+    <div class="brand" onclick="nav('dashboard',document.querySelector('[data-v=dashboard]'))">
+      <div class="brand-logo"><span>SN</span></div>
+      <div class="brand-text"><span class="brand-name">ServiceNow</span><span class="brand-sub">IT Service Management</span></div>
+    </div>
+    <nav class="top-nav" id="top-nav">
+      <div class="tnav active" data-v="dashboard" onclick="nav('dashboard',this)"><i class="ti ti-layout-dashboard"></i><span>Dashboard</span></div>
+      <div class="tnav" data-v="incidents" onclick="nav('incidents',this)"><i class="ti ti-alert-circle"></i><span>Incidents</span><span class="nb red" id="inc-nb">10</span></div>
+      <div class="tnav" data-v="tasks" onclick="nav('tasks',this)"><i class="ti ti-checklist"></i><span>L1 Tasks</span><span class="nb blue" id="task-nb">30</span></div>
+      <div class="tnav" data-v="changes" onclick="nav('changes',this)"><i class="ti ti-git-pull-request"></i><span>Changes</span></div>
+      <div class="tnav" data-v="problems" onclick="nav('problems',this)"><i class="ti ti-bug"></i><span>Problems</span></div>
+      <div class="tnav" data-v="assets" onclick="nav('assets',this)"><i class="ti ti-device-laptop"></i><span>Assets</span></div>
+      <div class="tnav" data-v="catalog" onclick="nav('catalog',this)"><i class="ti ti-list"></i><span>Catalog</span></div>
+      <div class="tnav" data-v="kb" onclick="nav('kb',this)"><i class="ti ti-book-2"></i><span>Knowledge</span></div>
+      <div class="tnav" data-v="reports" onclick="nav('reports',this)"><i class="ti ti-chart-bar"></i><span>Reports</span></div>
+    </nav>
+  </div>
+  <div class="tb-right">
+    <div class="global-search">
+      <i class="ti ti-search"></i>
+      <input id="gsearch" placeholder="Search incidents, tasks, articles…" oninput="globalSearch()" onkeydown="if(event.key==='Enter')globalSearch(true)"/>
+      <kbd>⌘K</kbd>
+    </div>
+    <button class="tb-icon-btn" onclick="toggleNotif()" title="Notifications">
+      <i class="ti ti-bell"></i><span class="nb-dot" id="nb-dot"></span>
+    </button>
+    <button class="tb-icon-btn" title="Settings"><i class="ti ti-settings"></i></button>
+    <button class="tb-icon-btn" title="Help"><i class="ti ti-help-circle"></i></button>
+    <div class="user-pill" onclick="toggleUMenu()">
+      <div class="uavatar" id="uavatar">YO</div>
+      <div class="uinfo"><span class="uname">You (L1 Agent)</span><span class="urole">IT Support · Tier 1</span></div>
+      <i class="ti ti-chevron-down" style="font-size:11px;color:rgba(255,255,255,.6)"></i>
+    </div>
+  </div>
+</header>
+
+<!-- USER DROPDOWN -->
+<div class="dropdown" id="udropdown">
+  <div class="dd-user-head">
+    <div class="uavatar lg">YO</div>
+    <div><div style="font-weight:700;font-size:14px">You (L1 Agent)</div><div style="font-size:12px;color:#6b7280">you@company.local</div></div>
+  </div>
+  <div class="dd-sep"></div>
+  <div class="dd-item" onclick="nav('perf',document.querySelector('[data-v=perf]')||document.createElement('div'))"><i class="ti ti-chart-line"></i>My Performance</div>
+  <div class="dd-item"><i class="ti ti-user"></i>Profile Settings</div>
+  <div class="dd-item"><i class="ti ti-moon"></i>Toggle Theme</div>
+  <div class="dd-sep"></div>
+  <div class="dd-item danger"><i class="ti ti-logout"></i>Sign Out</div>
+</div>
+
+<!-- NOTIFICATIONS PANEL -->
+<div class="notif-panel" id="notif-panel">
+  <div class="np-hdr"><span style="font-weight:700">Notifications</span><button class="tlink-btn" onclick="clearNotifs()">Mark all read</button></div>
+  <div id="notif-list"></div>
+</div>
+
+<!-- ═══ APP SHELL ═══ -->
+<div class="app-shell" id="app-shell">
+
+  <!-- ══ LEFT SIDEBAR ══ -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-scroll">
+
+      <div class="sb-section-label">WORKSPACE</div>
+      <div class="sbl active" data-v="dashboard" onclick="nav('dashboard',this)"><i class="ti ti-layout-dashboard"></i><span>Dashboard</span></div>
+      <div class="sbl" data-v="incidents" onclick="nav('incidents',this)"><i class="ti ti-alert-circle"></i><span>Incidents</span><span class="sbb red" id="sb-inc-badge">10</span></div>
+      <div class="sbl" data-v="tasks" onclick="nav('tasks',this)"><i class="ti ti-checklist"></i><span>L1 Practice Tasks</span><span class="sbb blue" id="sb-task-badge">30</span></div>
+
+      <div class="sb-section-label">ITSM MODULES</div>
+      <div class="sbl" data-v="changes" onclick="nav('changes',this)"><i class="ti ti-git-pull-request"></i><span>Change Management</span></div>
+      <div class="sbl" data-v="problems" onclick="nav('problems',this)"><i class="ti ti-bug"></i><span>Problem Management</span></div>
+      <div class="sbl" data-v="assets" onclick="nav('assets',this)"><i class="ti ti-device-laptop"></i><span>Asset Management</span></div>
+      <div class="sbl" data-v="cmdb" onclick="nav('cmdb',this)"><i class="ti ti-database"></i><span>CMDB</span></div>
+
+      <div class="sb-section-label">SERVICES</div>
+      <div class="sbl" data-v="catalog" onclick="nav('catalog',this)"><i class="ti ti-list"></i><span>Service Catalog</span></div>
+      <div class="sbl" data-v="kb" onclick="nav('kb',this)"><i class="ti ti-book-2"></i><span>Knowledge Base</span></div>
+      <div class="sbl" data-v="sla" onclick="nav('sla',this)"><i class="ti ti-clock"></i><span>SLA Monitor</span></div>
+
+      <div class="sb-section-label">ANALYTICS</div>
+      <div class="sbl" data-v="reports" onclick="nav('reports',this)"><i class="ti ti-chart-bar"></i><span>Reports & Analytics</span></div>
+      <div class="sbl" data-v="perf" onclick="nav('perf',this)"><i class="ti ti-chart-line"></i><span>My Performance</span></div>
+
+      <div class="sb-footer">
+        <div class="agent-status-wrap">
+          <div class="status-indicator green"></div>
+          <span>Available</span>
+          <select class="status-select" onchange="changeStatus(this.value)">
+            <option value="available">Available</option>
+            <option value="busy">Busy</option>
+            <option value="break">On Break</option>
+            <option value="offline">Offline</option>
+          </select>
+        </div>
+        <div class="sb-progress-wrap">
+          <div class="sb-prog-label"><span>Task Progress</span><span id="sb-prog-txt">0/30</span></div>
+          <div class="sb-prog-bar"><div class="sb-prog-fill" id="sb-prog-fill" style="width:0%"></div></div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ══ MAIN CONTENT ══ -->
+  <main class="main-area" id="main-area">
+
+    <!-- ════ DASHBOARD ════ -->
+    <div id="v-dashboard" class="view show">
+      <div class="page-hdr">
+        <div class="page-hdr-left">
+          <h1 class="page-title">Good morning, Agent 👋</h1>
+          <p class="page-sub">IT Support L1 Practice Portal · <span id="live-time"></span></p>
+        </div>
+        <div class="page-hdr-right">
+          <button class="btn btn-outline" onclick="openModal('new-ticket')"><i class="ti ti-plus"></i>New Incident</button>
+          <button class="btn btn-primary" onclick="nav('tasks',document.querySelector('[data-v=tasks]'))"><i class="ti ti-player-play"></i>Start Practice</button>
+        </div>
+      </div>
+      <div class="kpi-row" id="dash-kpi"></div>
+      <div class="two-col" style="margin-top:18px">
+        <div class="card"><div class="card-hdr"><span class="card-title"><i class="ti ti-chart-bar" style="color:var(--blue)"></i>Ticket Volume — 7 Days</span></div><div class="card-body" id="vol-chart"></div></div>
+        <div class="card"><div class="card-hdr"><span class="card-title"><i class="ti ti-chart-donut" style="color:var(--purple)"></i>Category Breakdown</span></div><div class="card-body" id="cat-chart"></div></div>
+      </div>
+      <div class="three-col" style="margin-top:16px">
+        <div class="card"><div class="card-hdr"><span class="card-title">My Open Tickets</span><button class="tlink-btn" onclick="nav('incidents',document.querySelector('[data-v=incidents]'))">View all →</button></div><div class="card-body p0" id="dash-mine"></div></div>
+        <div class="card"><div class="card-hdr"><span class="card-title">SLA at Risk</span><span class="badge-chip bc-open" id="sla-risk-count">0</span></div><div class="card-body p0" id="dash-sla"></div></div>
+        <div class="card"><div class="card-hdr"><span class="card-title">Recent Activity</span></div><div class="card-body p0" id="dash-activity"></div></div>
+      </div>
+    </div>
+
+    <!-- ════ INCIDENTS ════ -->
+    <div id="v-incidents" class="view">
+      <div class="page-hdr">
+        <div class="page-hdr-left"><h1 class="page-title">Incident Management</h1><p class="page-sub">Track, investigate, and resolve all service incidents.</p></div>
+        <div class="page-hdr-right">
+          <button class="btn btn-outline" onclick="exportCSV()"><i class="ti ti-download"></i>Export CSV</button>
+          <button class="btn btn-outline" onclick="openModal('bulk-assign')"><i class="ti ti-users"></i>Bulk Assign</button>
+          <button class="btn btn-primary" onclick="openModal('new-ticket')"><i class="ti ti-plus"></i>New Incident</button>
+        </div>
+      </div>
+      <!-- QUICK FILTER PILLS -->
+      <div class="quick-filters" id="inc-quick-filters"></div>
+      <!-- FILTER BAR -->
+      <div class="filter-bar">
+        <div class="search-wrap"><i class="ti ti-search"></i><input id="isearch" placeholder="Search ID, title, user, department…" oninput="filterInc()"/></div>
+        <select class="fsel" id="fpri" onchange="filterInc()"><option value="">All Priorities</option><option>Critical</option><option>High</option><option>Medium</option><option>Low</option></select>
+        <select class="fsel" id="fstat" onchange="filterInc()"><option value="">All Statuses</option><option value="open">Open</option><option value="inprogress">In Progress</option><option value="pending">Pending</option><option value="resolved">Resolved</option><option value="closed">Closed</option></select>
+        <select class="fsel" id="fcat" onchange="filterInc()"><option value="">All Categories</option><option>Network</option><option>Hardware</option><option>Software</option><option>Access</option><option>Security</option><option>Email</option><option>Telephony</option><option>Printing</option></select>
+        <select class="fsel" id="fassign" onchange="filterInc()"><option value="">All Assignees</option><option value="YO">Me</option><option value="RK">R. Kumar</option><option value="SC">S. Chen</option><option value="AD">A. Das</option><option value="">Unassigned</option></select>
+        <div class="btn-group">
+          <button class="btn icon active" id="vl-btn" onclick="setIV('list')" title="List view"><i class="ti ti-list"></i></button>
+          <button class="btn icon" id="vc-btn" onclick="setIV('cards')" title="Card view"><i class="ti ti-layout-grid"></i></button>
+          <button class="btn icon" id="vk-btn" onclick="setIV('kanban')" title="Kanban view"><i class="ti ti-layout-kanban"></i></button>
+        </div>
+        <span class="result-count" id="inc-count">Loading…</span>
+      </div>
+      <!-- LIST VIEW -->
+      <div class="card" id="inc-list-view">
+        <div class="tbl-scroll"><table class="dtable" id="inc-tbl">
+          <thead><tr>
+            <th width="32"><input type="checkbox" id="chk-all" onchange="selectAll(this)"/></th>
+            <th class="sortable" onclick="sortBy('id')">ID</th>
+            <th class="sortable" onclick="sortBy('title')">Title / User</th>
+            <th class="sortable" onclick="sortBy('priority')">Priority</th>
+            <th>Category</th>
+            <th class="sortable" onclick="sortBy('status')">Status</th>
+            <th>Assignee</th>
+            <th>SLA</th>
+            <th class="sortable" onclick="sortBy('opened')">Opened</th>
+            <th>Actions</th>
+          </tr></thead>
+          <tbody id="inc-tbody"></tbody>
+        </table></div>
+        <div class="tbl-footer"><span id="tbl-showing">—</span><div class="pages" id="pages"></div></div>
+      </div>
+      <!-- CARD VIEW -->
+      <div id="inc-card-view" style="display:none"><div class="card-grid-3" id="inc-cgrid"></div></div>
+      <!-- KANBAN VIEW -->
+      <div id="inc-kanban-view" style="display:none"><div class="kanban-board" id="kanban-board"></div></div>
+    </div>
+
+    <!-- ════ L1 TASKS ════ -->
+    <div id="v-tasks" class="view">
+      <div class="page-hdr">
+        <div class="page-hdr-left">
+          <h1 class="page-title">L1 IT Support Practice Tasks</h1>
+          <p class="page-sub">30 comprehensive real-world tasks covering all areas of Tier 1 IT Support. Master every scenario.</p>
+        </div>
+        <div class="page-hdr-right task-prog-bar-wrap">
+          <div class="task-prog-info">
+            <span id="tprog-lbl">0 of 30 complete</span>
+            <span id="tprog-pct" style="font-family:var(--mono);font-weight:700;color:var(--blue)">0%</span>
+          </div>
+          <div class="big-prog-bar"><div class="big-prog-fill" id="tprog-fill" style="width:0%"></div></div>
+        </div>
+      </div>
+      <!-- TASK FILTERS -->
+      <div class="task-filter-row">
+        <div class="chip-row" id="tcat-chips"></div>
+        <div style="display:flex;gap:8px;margin-left:auto">
+          <select class="fsel" id="tdiff" onchange="filterTasks()"><option value="">All Levels</option><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select>
+          <select class="fsel" id="tshow-filter" onchange="filterTasks()"><option value="">All Tasks</option><option value="todo">To Do</option><option value="done">Completed</option></select>
+          <button class="btn btn-outline btn-sm" onclick="expandAllTasks()"><i class="ti ti-arrows-maximize"></i>Expand All</button>
+          <button class="btn btn-outline btn-sm" onclick="collapseAllTasks()"><i class="ti ti-arrows-minimize"></i>Collapse</button>
+        </div>
+      </div>
+      <div id="tasks-container"></div>
+    </div>
+
+    <!-- ════ CHANGES ════ -->
+    <div id="v-changes" class="view">
+      <div class="page-hdr"><div class="page-hdr-left"><h1 class="page-title">Change Management</h1><p class="page-sub">Plan, review and implement changes through the CAB process.</p></div><div class="page-hdr-right"><button class="btn btn-primary" onclick="openModal('new-change')"><i class="ti ti-plus"></i>New RFC</button></div></div>
+      <div class="card mb16" id="chg-pipeline"></div>
+      <div class="card"><div class="tbl-scroll"><table class="dtable"><thead><tr><th>RFC #</th><th>Title</th><th>Type</th><th>Risk</th><th>Status</th><th>Requested By</th><th>Window</th><th>Impact</th><th>Actions</th></tr></thead><tbody id="chg-tbody"></tbody></table></div></div>
+    </div>
+
+    <!-- ════ PROBLEMS ════ -->
+    <div id="v-problems" class="view">
+      <div class="page-hdr"><div class="page-hdr-left"><h1 class="page-title">Problem Management</h1><p class="page-sub">Identify root causes and eliminate recurring incidents.</p></div><div class="page-hdr-right"><button class="btn btn-primary" onclick="openModal('new-problem')"><i class="ti ti-plus"></i>New Problem</button></div></div>
+      <div class="card"><div class="tbl-scroll"><table class="dtable"><thead><tr><th>PRB #</th><th>Title</th><th>Priority</th><th>Linked Incidents</th><th>Status</th><th>Group</th><th>Root Cause</th><th>Actions</th></tr></thead><tbody id="prb-tbody"></tbody></table></div></div>
+    </div>
+
+    <!-- ════ ASSETS ════ -->
+    <div id="v-assets" class="view">
+      <div class="page-hdr"><div class="page-hdr-left"><h1 class="page-title">Asset Management</h1><p class="page-sub">Track all hardware and software assets across the organisation.</p></div><div class="page-hdr-right"><button class="btn btn-primary" onclick="openModal('new-asset')"><i class="ti ti-plus"></i>Add Asset</button></div></div>
+      <div class="kpi-row" id="ast-kpi"></div>
+      <div class="card mt16"><div class="filter-bar" style="padding:14px 16px 0"><div class="search-wrap"><i class="ti ti-search"></i><input placeholder="Search assets…" oninput="filterAssets(this.value)"/></div><select class="fsel" onchange="filterAssets()"><option>All Types</option><option>Laptop</option><option>Desktop</option><option>Printer</option><option>Network Device</option><option>Server</option></select></div><div class="tbl-scroll"><table class="dtable"><thead><tr><th>Asset Tag</th><th>Name / Model</th><th>Type</th><th>Status</th><th>Assigned To</th><th>Department</th><th>Purchase Date</th><th>Last Seen</th><th>Warranty</th></tr></thead><tbody id="ast-tbody"></tbody></table></div></div>
+    </div>
+
+    <!-- ════ CMDB ════ -->
+    <div id="v-cmdb" class="view">
+      <div class="page-hdr"><div class="page-hdr-left"><h1 class="page-title">Configuration Management Database</h1><p class="page-sub">All configuration items and their relationships.</p></div></div>
+      <div class="filter-bar"><div class="search-wrap"><i class="ti ti-search"></i><input placeholder="Search CIs by name, type, owner…" oninput="filterCMDB(this.value)"/></div><select class="fsel"><option>All Types</option><option>Server</option><option>Network Device</option><option>Application</option><option>Database</option><option>Workstation</option></select></div>
+      <div class="card"><div class="tbl-scroll"><table class="dtable"><thead><tr><th>CI Name</th><th>Type</th><th>Environment</th><th>Status</th><th>Owner</th><th>IP Address</th><th>OS / Version</th><th>Criticality</th><th>Related CIs</th></tr></thead><tbody id="cmdb-tbody"></tbody></table></div></div>
+    </div>
+
+    <!-- ════ SERVICE CATALOG ════ -->
+    <div id="v-catalog" class="view">
+      <div class="page-hdr"><div class="page-hdr-left"><h1 class="page-title">Service Catalog</h1><p class="page-sub">Request IT services, hardware, software, and access through the approved process.</p></div></div>
+      <div class="filter-bar"><div class="search-wrap" style="max-width:400px"><i class="ti ti-search"></i><input placeholder="Search services…" oninput="filterCatalog(this.value)"/></div><div class="chip-row" id="cat-cat-chips"></div></div>
+      <div class="catalog-grid" id="catalog-grid"></div>
+    </div>
+
+    <!-- ════ KNOWLEDGE BASE ════ -->
+    <div id="v-kb" class="view">
+      <div class="page-hdr"><div class="page-hdr-left"><h1 class="page-title">Knowledge Base</h1><p class="page-sub">SOPs, guides, troubleshooting procedures, and IT reference material.</p></div><div class="page-hdr-right"><button class="btn btn-primary"><i class="ti ti-plus"></i>New Article</button></div></div>
+      <div class="kb-hero"><div class="search-wrap kb-hero-search"><i class="ti ti-search"></i><input id="kb-search" placeholder="Search 50+ knowledge articles, SOPs, guides, quick references…" oninput="searchKB()"/></div></div>
+      <div class="kb-layout">
+        <div class="kb-sidebar" id="kb-sidebar"></div>
+        <div class="kb-articles-wrap"><div id="kb-arts"></div></div>
+      </div>
+    </div>
+
+    <!-- ════ SLA MONITOR ════ -->
+    <div id="v-sla" class="view">
+      <div class="page-hdr"><div class="page-hdr-left"><h1 class="page-title">SLA Monitor</h1><p class="page-sub">Real-time SLA compliance tracking across all open tickets.</p></div></div>
+      <div class="kpi-row" id="sla-kpi"></div>
+      <div class="two-col mt16">
+        <div class="card"><div class="card-hdr"><span class="card-title">Compliance by Priority</span></div><div class="card-body" id="sla-bar-chart"></div></div>
+        <div class="card"><div class="card-hdr"><span class="card-title">SLA Trend (7 days)</span></div><div class="card-body" id="sla-trend-chart"></div></div>
+      </div>
+      <div class="card mt16"><div class="card-hdr"><span class="card-title">Tickets Approaching Breach</span><span class="badge-chip bc-open" id="breach-count">0</span></div><div class="tbl-scroll"><table class="dtable"><thead><tr><th>Ticket</th><th>Title</th><th>Priority</th><th>Status</th><th>Time Remaining</th><th>SLA %</th><th>Assignee</th><th>Action</th></tr></thead><tbody id="sla-tbody"></tbody></table></div></div>
+    </div>
+
+    <!-- ════ REPORTS ════ -->
+    <div id="v-reports" class="view">
+      <div class="page-hdr"><div class="page-hdr-left"><h1 class="page-title">Reports &amp; Analytics</h1><p class="page-sub">Service desk performance metrics, trends and team statistics.</p></div><div class="page-hdr-right"><select class="fsel"><option>Last 30 Days</option><option>Last 7 Days</option><option>This Quarter</option><option>This Year</option></select><button class="btn btn-outline"><i class="ti ti-download"></i>Export PDF</button></div></div>
+      <div class="kpi-row" id="rep-kpi"></div>
+      <div class="two-col mt16">
+        <div class="card"><div class="card-hdr"><span class="card-title">Resolution Time Trend</span></div><div class="card-body" id="res-chart"></div></div>
+        <div class="card"><div class="card-hdr"><span class="card-title">Tickets by Status</span></div><div class="card-body" id="status-chart"></div></div>
+      </div>
+      <div class="two-col mt16">
+        <div class="card"><div class="card-hdr"><span class="card-title">Top Issue Categories</span></div><div class="card-body" id="top-issues-chart"></div></div>
+        <div class="card"><div class="card-hdr"><span class="card-title">Agent Leaderboard</span></div><div class="card-body" id="leaderboard"></div></div>
+      </div>
+    </div>
+
+    <!-- ════ PERFORMANCE ════ -->
+    <div id="v-perf" class="view">
+      <div class="page-hdr"><div class="page-hdr-left"><h1 class="page-title">My Performance</h1><p class="page-sub">Your personal KPIs, skill progress, badges and achievements.</p></div></div>
+      <div class="kpi-row" id="perf-kpi"></div>
+      <div class="two-col mt16">
+        <div class="card"><div class="card-hdr"><span class="card-title">Skill Proficiency Map</span></div><div class="card-body" id="skill-chart"></div></div>
+        <div class="card"><div class="card-hdr"><span class="card-title">Achievements &amp; Badges</span></div><div class="card-body" id="achievements"></div></div>
+      </div>
+      <div class="card mt16"><div class="card-hdr"><span class="card-title">Task Completion History</span></div><div class="card-body" id="task-history"></div></div>
+    </div>
+
+  </main>
+
+  <!-- ════ DETAIL PANEL ════ -->
+  <div class="detail-panel" id="detail-panel">
+    <div class="dp-head" id="dp-head"></div>
+    <div class="dp-tabs" id="dp-tabs">
+      <div class="dp-tab active" onclick="showDPTab('details',this)">Details</div>
+      <div class="dp-tab" onclick="showDPTab('steps',this)">Steps</div>
+      <div class="dp-tab" onclick="showDPTab('timeline',this)">Timeline</div>
+      <div class="dp-tab" onclick="showDPTab('related',this)">Related</div>
+    </div>
+    <div class="dp-body" id="dp-body"></div>
+    <div class="dp-reply-area" id="dp-reply-area">
+      <textarea id="dp-reply" placeholder="Add work note, reply to user, or log diagnostic steps…"></textarea>
+      <div class="dp-reply-type-row">
+        <label><input type="radio" name="reply-type" value="note" checked> Work Note</label>
+        <label><input type="radio" name="reply-type" value="reply"> User Reply</label>
+        <label><input type="radio" name="reply-type" value="diagnostic"> Diagnostic Log</label>
+      </div>
+      <div class="dp-actions-row">
+        <button class="btn btn-sm btn-outline" onclick="dpSave()"><i class="ti ti-device-floppy"></i>Save</button>
+        <button class="btn btn-sm btn-primary" onclick="dpSend()"><i class="ti ti-send"></i>Send</button>
+        <button class="btn btn-sm btn-outline" onclick="openModal('escalate',curDetail?.id)"><i class="ti ti-arrow-up"></i>Escalate</button>
+        <button class="btn btn-sm btn-success" onclick="resolveInc(curDetail?.id)"><i class="ti ti-check"></i>Resolve</button>
+        <button class="btn btn-sm btn-danger" onclick="closeInc(curDetail?.id)"><i class="ti ti-archive"></i>Close</button>
+      </div>
+    </div>
+  </div>
+
+</div><!-- end app-shell -->
+
+<!-- ════ MODAL ════ -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeMO(event)">
+  <div class="modal-box" id="modal-box">
+    <div class="modal-hdr" id="modal-hdr"></div>
+    <div class="modal-body" id="modal-body"></div>
+    <div class="modal-ftr" id="modal-ftr"></div>
+  </div>
+</div>
+
+<!-- ════ PRACTICE DRAWER ════ -->
+<div class="practice-overlay" id="practice-overlay" onclick="closePractice(event)">
+  <div class="practice-drawer" id="practice-drawer">
+    <div class="pd-hdr" id="pd-hdr"></div>
+    <div class="pd-body" id="pd-body"></div>
+  </div>
+</div>
+
+<!-- ════ SEARCH RESULTS PANEL ════ -->
+<div class="search-results" id="search-results"></div>
+
+<!-- TOASTS -->
+<div class="toast-rack" id="toast-rack"></div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

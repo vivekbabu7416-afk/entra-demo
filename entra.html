@@ -1,0 +1,1609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Microsoft Entra ID — Identity Management</title>
+<link href="https://fonts.googleapis.com/css2?family=Segoe+UI:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tabler-icons/3.30.0/iconfont/tabler-icons.min.css"/>
+<style>
+:root{
+  --ms-blue:#0078d4;--ms-blue-dark:#106ebe;--ms-blue-light:#eff6fc;--ms-blue-mid:#c7e0f4;
+  --ms-navy:#201f1e;--ms-navy2:#292827;--ms-navy3:#323130;
+  --ms-gray:#f3f2f1;--ms-gray2:#edebe9;--ms-gray3:#e1dfdd;--ms-gray4:#c8c6c4;
+  --ms-gray5:#a19f9d;--ms-gray6:#605e5c;--ms-gray7:#323130;
+  --ms-red:#d13438;--ms-red-light:#fde7e9;--ms-red-mid:#f4abab;
+  --ms-green:#107c10;--ms-green-light:#dff6dd;--ms-green-mid:#9fd89f;
+  --ms-orange:#d83b01;--ms-orange-light:#fce9e5;
+  --ms-yellow:#fce100;--ms-yellow-light:#fff4ce;
+  --ms-purple:#5c2d91;--ms-purple-light:#f0eafb;
+  --ms-teal:#008272;--ms-teal-light:#e1f3f1;
+  --white:#ffffff;--bg:#faf9f8;
+  --shadow:0 1.6px 3.6px rgba(0,0,0,.132),0 .3px .9px rgba(0,0,0,.108);
+  --shadow2:0 3.2px 7.2px rgba(0,0,0,.132),0 .6px 1.8px rgba(0,0,0,.108);
+  --shadow3:0 25.6px 57.6px rgba(0,0,0,.22),0 4.8px 14.4px rgba(0,0,0,.18);
+  --r:2px;--rl:4px;--r2:8px;
+  --font:'Segoe UI','Segoe UI Web (West European)',system-ui,sans-serif;
+  --mono:'Cascadia Code','Consolas',monospace;
+  --nav-w:220px;--top-h:48px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--bg)}
+body{font-family:var(--font);font-size:14px;color:var(--ms-gray7);-webkit-font-smoothing:antialiased}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--ms-gray4);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--ms-gray5)}
+
+/* ══ TOP BAR ══ */
+.topbar{position:fixed;top:0;left:0;right:0;height:var(--top-h);background:var(--ms-navy);display:flex;align-items:center;z-index:300;gap:0}
+.tb-hamburger{width:var(--top-h);height:var(--top-h);display:flex;align-items:center;justify-content:center;cursor:pointer;color:rgba(255,255,255,.85);font-size:18px;flex-shrink:0;transition:.15s}
+.tb-hamburger:hover{background:rgba(255,255,255,.1);color:#fff}
+.ms-logo{display:flex;align-items:center;gap:10px;padding:0 16px 0 4px;flex-shrink:0}
+.ms-logo svg{width:22px;height:22px}
+.ms-logo-text{font-size:13px;font-weight:600;color:rgba(255,255,255,.9);letter-spacing:-.01em;white-space:nowrap}
+.ms-logo-divider{width:1px;height:20px;background:rgba(255,255,255,.2);margin-right:12px}
+.ms-logo-product{font-size:13px;color:rgba(255,255,255,.85);font-weight:400}
+.tb-search{flex:1;max-width:440px;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);border-radius:var(--r);padding:6px 12px;margin:0 16px;cursor:text;transition:.15s}
+.tb-search:focus-within{background:rgba(255,255,255,.2);border-color:rgba(255,255,255,.35)}
+.tb-search i{font-size:15px;color:rgba(255,255,255,.7);flex-shrink:0}
+.tb-search input{border:none;background:transparent;color:#fff;font-size:13px;outline:none;width:100%;font-family:var(--font)}
+.tb-search input::placeholder{color:rgba(255,255,255,.55)}
+.tb-right{display:flex;align-items:center;margin-left:auto}
+.tb-icon{width:var(--top-h);height:var(--top-h);display:flex;align-items:center;justify-content:center;cursor:pointer;color:rgba(255,255,255,.8);font-size:17px;position:relative;transition:.15s}
+.tb-icon:hover{background:rgba(255,255,255,.1);color:#fff}
+.tb-badge{position:absolute;top:8px;right:7px;width:8px;height:8px;background:#d13438;border-radius:50%;border:2px solid var(--ms-navy)}
+.tb-avatar{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#0078d4,#50e6ff);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;cursor:pointer;margin:0 10px}
+.sync-indicator{display:flex;align-items:center;gap:6px;padding:5px 14px;background:rgba(16,124,16,.25);border:1px solid rgba(16,124,16,.4);border-radius:2px;font-size:11px;color:#9fd89f;margin-right:8px;cursor:pointer;transition:.15s}
+.sync-indicator:hover{background:rgba(16,124,16,.35)}
+.sync-indicator .s-dot{width:6px;height:6px;border-radius:50%;background:#9fd89f;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* ══ LAYOUT ══ */
+.app{display:flex;height:calc(100vh - var(--top-h));margin-top:var(--top-h);overflow:hidden}
+
+/* ══ LEFT NAV ══ */
+.nav{width:var(--nav-w);flex-shrink:0;background:var(--ms-navy2);overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;transition:width .2s ease}
+.nav.collapsed{width:48px}
+.nav-section{padding:8px 0 4px}
+.nav-section-label{padding:8px 16px 4px;font-size:11px;font-weight:600;color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:.08em;white-space:nowrap;overflow:hidden}
+.nav-link{display:flex;align-items:center;gap:10px;padding:8px 16px;font-size:13px;color:rgba(255,255,255,.75);cursor:pointer;border-left:2px solid transparent;transition:.12s;position:relative;white-space:nowrap;overflow:hidden}
+.nav-link:hover{background:rgba(255,255,255,.08);color:#fff}
+.nav-link.active{background:rgba(0,120,212,.25);border-left-color:var(--ms-blue);color:#fff;font-weight:500}
+.nav-link i{font-size:16px;flex-shrink:0;width:18px;text-align:center}
+.nav-link .nl-badge{margin-left:auto;background:var(--ms-red);color:#fff;font-size:10px;font-weight:700;padding:1px 5px;border-radius:10px;flex-shrink:0}
+.nav-link .nl-badge.orange{background:var(--ms-orange)}
+.nav-link .nl-badge.blue{background:var(--ms-blue)}
+.nav-divider{height:1px;background:rgba(255,255,255,.08);margin:4px 0}
+.nav-footer{margin-top:auto;padding:12px 0;border-top:1px solid rgba(255,255,255,.08)}
+
+/* ══ MAIN ══ */
+.main{flex:1;overflow:hidden;display:flex;flex-direction:column;background:var(--bg)}
+.page-area{flex:1;overflow-y:auto;padding:20px 24px}
+
+/* ══ PAGE HEADER ══ */
+.page-hdr{margin-bottom:20px}
+.breadcrumb{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ms-gray5);margin-bottom:8px}
+.breadcrumb span{cursor:pointer;transition:.12s}
+.breadcrumb span:hover{color:var(--ms-blue);text-decoration:underline}
+.breadcrumb .sep{color:var(--ms-gray4)}
+.breadcrumb .cur{color:var(--ms-gray6)}
+.page-title{font-size:18px;font-weight:600;color:var(--ms-gray7);letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
+.page-title i{font-size:20px;color:var(--ms-blue)}
+.page-sub{font-size:13px;color:var(--ms-gray5);margin-top:4px}
+
+/* ══ COMMAND BAR ══ */
+.cmd-bar{display:flex;align-items:center;gap:8px;padding:8px 0;margin-bottom:16px;border-bottom:1px solid var(--ms-gray3);flex-wrap:wrap}
+.ms-btn{display:inline-flex;align-items:center;gap:5px;padding:5px 12px;font-size:13px;font-weight:400;border:1px solid var(--ms-gray4);background:var(--white);color:var(--ms-gray7);border-radius:var(--r);cursor:pointer;transition:.12s;font-family:var(--font);white-space:nowrap}
+.ms-btn:hover{background:var(--ms-gray2);border-color:var(--ms-gray5)}
+.ms-btn i{font-size:14px}
+.ms-btn.primary{background:var(--ms-blue);border-color:var(--ms-blue);color:#fff}
+.ms-btn.primary:hover{background:var(--ms-blue-dark)}
+.ms-btn.danger{color:var(--ms-red)}
+.ms-btn.danger:hover{background:var(--ms-red-light)}
+.ms-btn.disabled{opacity:.5;pointer-events:none}
+.cmd-sep{width:1px;height:24px;background:var(--ms-gray3)}
+.cmd-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+
+/* ══ FILTER BAR ══ */
+.filter-bar{display:flex;align-items:center;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.ms-search{display:flex;align-items:center;gap:7px;background:var(--white);border:1px solid var(--ms-gray4);border-radius:var(--r);padding:5px 10px;min-width:220px;transition:.12s}
+.ms-search:focus-within{border-color:var(--ms-blue);box-shadow:0 0 0 1px var(--ms-blue)}
+.ms-search i{font-size:14px;color:var(--ms-gray5)}
+.ms-search input{border:none;background:transparent;color:var(--ms-gray7);font-size:13px;outline:none;width:100%;font-family:var(--font)}
+.ms-search input::placeholder{color:var(--ms-gray5)}
+.ms-select{padding:5px 28px 5px 10px;border:1px solid var(--ms-gray4);border-radius:var(--r);background:var(--white);color:var(--ms-gray7);font-size:13px;outline:none;cursor:pointer;font-family:var(--font);appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23605e5c' fill='none' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center}
+.ms-select:focus{border-color:var(--ms-blue)}
+.filter-count{font-size:12px;color:var(--ms-gray5);margin-left:auto}
+
+/* ══ PILLS / TABS ══ */
+.tab-bar{display:flex;border-bottom:1px solid var(--ms-gray3);margin-bottom:20px}
+.tab{padding:10px 16px;font-size:14px;color:var(--ms-gray5);cursor:pointer;border-bottom:2px solid transparent;transition:.12s;white-space:nowrap}
+.tab:hover{color:var(--ms-gray7)}
+.tab.active{color:var(--ms-blue);border-bottom-color:var(--ms-blue);font-weight:500}
+
+/* ══ CARDS ══ */
+.ms-card{background:var(--white);border:1px solid var(--ms-gray3);border-radius:var(--rl);padding:20px;box-shadow:var(--shadow)}
+.ms-card-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.ms-card-title{font-size:15px;font-weight:600;color:var(--ms-gray7)}
+.ms-card-action{font-size:12px;color:var(--ms-blue);cursor:pointer}
+.ms-card-action:hover{text-decoration:underline}
+
+/* ══ KPI TILES ══ */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.kpi-tile{background:var(--white);border:1px solid var(--ms-gray3);border-radius:var(--rl);padding:16px 20px;box-shadow:var(--shadow);cursor:pointer;transition:.15s;position:relative;overflow:hidden}
+.kpi-tile:hover{box-shadow:var(--shadow2);border-color:var(--ms-blue)}
+.kpi-tile::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px}
+.kpi-tile.blue::before{background:var(--ms-blue)}
+.kpi-tile.green::before{background:var(--ms-green)}
+.kpi-tile.red::before{background:var(--ms-red)}
+.kpi-tile.orange::before{background:var(--ms-orange)}
+.kpi-tile.purple::before{background:var(--ms-purple)}
+.kpi-tile.teal::before{background:var(--ms-teal)}
+.kpi-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12px}
+.kpi-icon{width:36px;height:36px;border-radius:var(--rl);display:flex;align-items:center;justify-content:center;font-size:18px}
+.kpi-trend{font-size:11px;font-weight:600;padding:2px 6px;border-radius:2px}
+.kpi-trend.up{background:var(--ms-green-light);color:var(--ms-green)}
+.kpi-trend.dn{background:var(--ms-red-light);color:var(--ms-red)}
+.kpi-trend.neu{background:var(--ms-gray2);color:var(--ms-gray5)}
+.kpi-val{font-size:28px;font-weight:700;color:var(--ms-gray7);line-height:1;letter-spacing:-.02em}
+.kpi-lbl{font-size:12px;color:var(--ms-gray5);margin-top:4px}
+
+/* ══ TWO COL ══ */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.three-col{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:16px}
+
+/* ══ DATA TABLE ══ */
+.ms-table-wrap{background:var(--white);border:1px solid var(--ms-gray3);border-radius:var(--rl);box-shadow:var(--shadow);overflow:hidden}
+.ms-table{width:100%;border-collapse:collapse}
+.ms-table thead th{text-align:left;font-size:12px;font-weight:600;color:var(--ms-gray6);padding:10px 14px;background:var(--ms-gray);border-bottom:1px solid var(--ms-gray3);white-space:nowrap;cursor:pointer;user-select:none}
+.ms-table thead th:hover{background:var(--ms-gray2);color:var(--ms-gray7)}
+.ms-table thead th:first-child{width:36px}
+.ms-table tbody tr{border-bottom:1px solid var(--ms-gray3);transition:background .1s;cursor:pointer}
+.ms-table tbody tr:last-child{border-bottom:none}
+.ms-table tbody tr:hover{background:var(--ms-blue-light)}
+.ms-table tbody tr.selected{background:var(--ms-blue-light)}
+.ms-table td{padding:10px 14px;font-size:13px;vertical-align:middle}
+.ms-table td:first-child{padding-right:0}
+.table-footer{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-top:1px solid var(--ms-gray3);background:var(--ms-gray)}
+.table-footer span{font-size:12px;color:var(--ms-gray5)}
+.pager{display:flex;align-items:center;gap:4px}
+.pg-btn{width:28px;height:28px;border:1px solid var(--ms-gray4);border-radius:var(--r);background:var(--white);cursor:pointer;font-size:12px;color:var(--ms-gray6);display:flex;align-items:center;justify-content:center;transition:.12s;font-family:var(--font)}
+.pg-btn:hover{background:var(--ms-blue-light);border-color:var(--ms-blue);color:var(--ms-blue)}
+.pg-btn.active{background:var(--ms-blue);border-color:var(--ms-blue);color:#fff}
+
+/* ══ USER CELLS ══ */
+.u-cell{display:flex;align-items:center;gap:10px}
+.u-av{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;text-transform:uppercase}
+.u-name{font-weight:500;color:var(--ms-gray7);font-size:13px}
+.u-upn{font-size:11px;color:var(--ms-gray5);font-family:var(--mono);margin-top:1px}
+
+/* ══ STATUS BADGES ══ */
+.ms-badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:2px 8px;border-radius:10px;white-space:nowrap}
+.b-active{background:var(--ms-green-light);color:var(--ms-green)}
+.b-disabled{background:var(--ms-gray2);color:var(--ms-gray5)}
+.b-locked{background:var(--ms-red-light);color:var(--ms-red)}
+.b-expired{background:var(--ms-yellow-light);color:#7a5800}
+.b-guest{background:var(--ms-purple-light);color:var(--ms-purple)}
+.b-svc{background:var(--ms-teal-light);color:var(--ms-teal)}
+.b-synced{background:var(--ms-blue-light);color:var(--ms-blue)}
+.b-cloud{background:var(--ms-blue-light);color:var(--ms-blue)}
+.ms-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.dot-green{background:var(--ms-green)}
+.dot-red{background:var(--ms-red)}
+.dot-gray{background:var(--ms-gray4)}
+.dot-orange{background:var(--ms-orange)}
+
+/* ══ MFA / SIGN IN LOGS ══ */
+.risk-high{color:var(--ms-red);font-weight:600}
+.risk-med{color:var(--ms-orange);font-weight:600}
+.risk-low{color:var(--ms-green)}
+.risk-none{color:var(--ms-gray5)}
+
+/* ══ DETAIL PANEL ══ */
+.detail-panel{width:0;flex-shrink:0;background:var(--white);border-left:1px solid var(--ms-gray3);display:flex;flex-direction:column;overflow:hidden;transition:width .2s ease;box-shadow:-4px 0 12px rgba(0,0,0,.08)}
+.detail-panel.open{width:380px}
+.dp-topbar{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--ms-gray3);flex-shrink:0;background:var(--ms-gray)}
+.dp-title{font-size:14px;font-weight:600;color:var(--ms-gray7)}
+.dp-close{background:none;border:none;cursor:pointer;color:var(--ms-gray5);font-size:18px;padding:2px;line-height:1;border-radius:var(--r)}
+.dp-close:hover{background:var(--ms-gray2);color:var(--ms-gray7)}
+.dp-scroll{flex:1;overflow-y:auto}
+.dp-hero{padding:20px 18px 16px;border-bottom:1px solid var(--ms-gray3);text-align:center}
+.dp-av-lg{width:68px;height:68px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;text-transform:uppercase;margin:0 auto 12px;border:2px solid var(--ms-gray3)}
+.dp-fullname{font-size:16px;font-weight:600;color:var(--ms-gray7)}
+.dp-upn{font-size:12px;color:var(--ms-blue);font-family:var(--mono);margin-top:3px}
+.dp-title-role{font-size:12px;color:var(--ms-gray5);margin-top:4px}
+.dp-badges{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;margin-top:10px}
+.dp-tabs{display:flex;border-bottom:1px solid var(--ms-gray3)}
+.dp-tab{padding:9px 14px;font-size:13px;color:var(--ms-gray5);cursor:pointer;border-bottom:2px solid transparent;transition:.12s}
+.dp-tab:hover{color:var(--ms-gray7)}
+.dp-tab.active{color:var(--ms-blue);border-bottom-color:var(--ms-blue);font-weight:500}
+.dp-body{padding:14px 18px}
+.dp-prop-row{display:flex;justify-content:space-between;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--ms-gray3)}
+.dp-prop-row:last-child{border-bottom:none}
+.dp-prop-lbl{font-size:12px;color:var(--ms-gray5);flex-shrink:0;width:130px}
+.dp-prop-val{font-size:13px;color:var(--ms-gray7);font-weight:400;text-align:right;word-break:break-all}
+.dp-prop-val.mono{font-family:var(--mono);font-size:11px}
+.dp-sec-title{font-size:12px;font-weight:600;color:var(--ms-gray6);text-transform:uppercase;letter-spacing:.05em;margin:14px 0 8px}
+.grp-chip{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;background:var(--ms-blue-light);color:var(--ms-blue);border-radius:10px;font-size:11px;font-weight:500;margin:2px;cursor:pointer}
+.grp-chip:hover{background:var(--ms-blue-mid)}
+.dp-actions-row{display:flex;gap:6px;padding:12px 18px;border-top:1px solid var(--ms-gray3);flex-wrap:wrap;flex-shrink:0;background:var(--ms-gray)}
+.dp-ticket-item{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--ms-gray3);cursor:pointer}
+.dp-ticket-item:hover{background:var(--ms-blue-light);margin:0 -18px;padding:10px 18px}
+.dp-ticket-item:last-child{border-bottom:none}
+.dp-t-id{font-family:var(--mono);font-size:11px;color:var(--ms-blue);font-weight:600}
+.dp-t-title{font-size:12px;color:var(--ms-gray7);margin-top:2px;line-height:1.4}
+.dp-t-meta{font-size:11px;color:var(--ms-gray5);margin-top:3px}
+
+/* ══ MODAL ══ */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:600;display:none;align-items:center;justify-content:center}
+.modal-overlay.show{display:flex}
+.modal{background:var(--white);border-radius:var(--r2);width:560px;max-height:88vh;overflow:hidden;box-shadow:var(--shadow3);display:flex;flex-direction:column;animation:mIn .18s ease}
+@keyframes mIn{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+.modal-hdr{padding:20px 24px 14px;border-bottom:1px solid var(--ms-gray3);display:flex;align-items:flex-start;justify-content:space-between;flex-shrink:0}
+.modal-title{font-size:16px;font-weight:600;color:var(--ms-gray7)}
+.modal-sub{font-size:13px;color:var(--ms-gray5);margin-top:4px;line-height:1.5}
+.modal-close{background:none;border:none;cursor:pointer;color:var(--ms-gray5);font-size:20px;padding:0;line-height:1}
+.modal-close:hover{color:var(--ms-gray7)}
+.modal-body{padding:20px 24px;flex:1;overflow-y:auto}
+.modal-ftr{padding:14px 24px;border-top:1px solid var(--ms-gray3);display:flex;justify-content:flex-end;gap:8px;flex-shrink:0;background:var(--ms-gray)}
+.fgrp{margin-bottom:14px}
+.flbl{display:block;font-size:12px;font-weight:600;color:var(--ms-gray6);margin-bottom:6px}
+.finput,.fsel,.ftarea{width:100%;padding:7px 10px;border:1px solid var(--ms-gray4);border-radius:var(--r);background:var(--white);color:var(--ms-gray7);font-size:13px;outline:none;transition:.12s;font-family:var(--font)}
+.finput:focus,.fsel:focus,.ftarea:focus{border-color:var(--ms-blue);box-shadow:0 0 0 1px var(--ms-blue)}
+.ftarea{min-height:80px;resize:vertical;line-height:1.6}
+.frow2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.callout{display:flex;gap:10px;padding:10px 14px;border-radius:var(--rl);font-size:12px;margin-bottom:14px;line-height:1.65;align-items:flex-start}
+.callout i{font-size:16px;flex-shrink:0;margin-top:1px}
+.callout.warn{background:var(--ms-yellow-light);border-left:3px solid var(--ms-yellow);color:#7a5800}
+.callout.info{background:var(--ms-blue-light);border-left:3px solid var(--ms-blue);color:var(--ms-blue-dark)}
+.callout.danger{background:var(--ms-red-light);border-left:3px solid var(--ms-red);color:var(--ms-red)}
+.callout.success{background:var(--ms-green-light);border-left:3px solid var(--ms-green);color:var(--ms-green)}
+.checkbox-row{display:flex;align-items:flex-start;gap:8px;padding:7px 0;cursor:pointer;font-size:13px;color:var(--ms-gray7)}
+.checkbox-row input{margin-top:2px;accent-color:var(--ms-blue)}
+.fb{border-radius:var(--r);padding:10px 14px;font-size:12px;display:none;line-height:1.65;margin-top:10px}
+.fb.show{display:block}
+.fb-ok{background:var(--ms-green-light);border:1px solid var(--ms-green-mid);color:var(--ms-green)}
+.fb-err{background:var(--ms-red-light);border:1px solid var(--ms-red-mid);color:var(--ms-red)}
+.fb-info{background:var(--ms-blue-light);border:1px solid var(--ms-blue-mid);color:var(--ms-blue-dark)}
+
+/* ══ TOAST ══ */
+.toast-rack{position:fixed;bottom:20px;right:20px;z-index:900;display:flex;flex-direction:column;gap:8px}
+.toast{display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:var(--r2);font-size:13px;min-width:280px;max-width:380px;box-shadow:var(--shadow3);animation:tIn .22s ease;font-family:var(--font);font-weight:400;border:1px solid}
+.toast i{font-size:18px;flex-shrink:0}
+.toast span{flex:1;line-height:1.4}
+.toast .t-close{background:none;border:none;cursor:pointer;font-size:15px;padding:0;line-height:1;margin-left:6px;opacity:.6}
+.toast .t-close:hover{opacity:1}
+.toast.success{background:var(--ms-green-light);border-color:var(--ms-green-mid);color:var(--ms-green)}
+.toast.error{background:var(--ms-red-light);border-color:var(--ms-red-mid);color:var(--ms-red)}
+.toast.info{background:var(--ms-blue-light);border-color:var(--ms-blue-mid);color:var(--ms-blue-dark)}
+.toast.warning{background:var(--ms-yellow-light);border-color:#d4b800;color:#7a5800}
+@keyframes tIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:none}}
+
+/* ══ SYNC PANEL ══ */
+.sync-panel{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:500;display:none;justify-content:flex-end}
+.sync-panel.show{display:flex}
+.sync-drawer{width:420px;background:var(--white);height:100%;display:flex;flex-direction:column;box-shadow:var(--shadow3);animation:slideIn .2s ease}
+@keyframes slideIn{from{transform:translateX(100%)}to{transform:none}}
+.sync-hdr{padding:16px 20px;border-bottom:1px solid var(--ms-gray3);background:var(--ms-gray);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.sync-body{flex:1;overflow-y:auto;padding:16px 18px}
+.sync-ticket{border:1px solid var(--ms-gray3);border-radius:var(--rl);padding:12px 14px;margin-bottom:10px;cursor:pointer;transition:.12s;background:var(--white)}
+.sync-ticket:hover{border-color:var(--ms-blue);box-shadow:var(--shadow)}
+.sync-t-id{font-family:var(--mono);font-size:11px;color:var(--ms-blue);font-weight:700;margin-bottom:4px}
+.sync-t-title{font-size:13px;font-weight:500;color:var(--ms-gray7);margin-bottom:6px;line-height:1.4}
+.sync-t-meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.stag{font-size:11px;font-weight:600;padding:2px 7px;border-radius:10px}
+.stag-crit{background:var(--ms-red-light);color:var(--ms-red)}
+.stag-high{background:var(--ms-orange-light);color:var(--ms-orange)}
+.stag-med{background:var(--ms-blue-light);color:var(--ms-blue)}
+.stag-low{background:var(--ms-green-light);color:var(--ms-green)}
+.stag-open{background:var(--ms-red-light);color:var(--ms-red)}
+.stag-inprog{background:var(--ms-yellow-light);color:#7a5800}
+.stag-res{background:var(--ms-green-light);color:var(--ms-green)}
+
+/* ══ RISK / IDENTITY PROTECT ══ */
+.risk-card{background:var(--white);border:1px solid var(--ms-gray3);border-radius:var(--rl);padding:14px 16px;margin-bottom:8px;display:flex;gap:12px;align-items:flex-start;box-shadow:var(--shadow)}
+.risk-icon{width:36px;height:36px;border-radius:var(--rl);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.risk-title{font-size:13px;font-weight:600;color:var(--ms-gray7)}
+.risk-detail{font-size:12px;color:var(--ms-gray5);margin-top:3px;line-height:1.5}
+.risk-time{font-size:11px;color:var(--ms-gray4);margin-top:4px;font-family:var(--mono)}
+
+/* ══ SIGN IN LOG ══ */
+.signin-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--ms-gray3);font-size:12px}
+.signin-row:last-child{border-bottom:none}
+.si-user{font-weight:500;color:var(--ms-gray7);min-width:120px}
+.si-app{color:var(--ms-gray5);min-width:120px}
+.si-ip{font-family:var(--mono);color:var(--ms-gray6);min-width:100px}
+.si-time{color:var(--ms-gray5);min-width:80px}
+.si-result{min-width:70px}
+
+/* ══ CONDITIONAL ACCESS ══ */
+.ca-policy{background:var(--white);border:1px solid var(--ms-gray3);border-radius:var(--rl);padding:14px 16px;margin-bottom:8px;display:flex;align-items:center;gap:12px;box-shadow:var(--shadow);cursor:pointer;transition:.12s}
+.ca-policy:hover{border-color:var(--ms-blue);box-shadow:var(--shadow2)}
+.ca-ico{width:36px;height:36px;border-radius:var(--rl);display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+.ca-name{font-size:13px;font-weight:600;color:var(--ms-gray7)}
+.ca-desc{font-size:12px;color:var(--ms-gray5);margin-top:2px}
+.ca-state{margin-left:auto;flex-shrink:0}
+.toggle{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--ms-gray6)}
+.toggle-sw{width:36px;height:18px;border-radius:9px;position:relative;cursor:pointer;transition:.2s;flex-shrink:0}
+.toggle-sw.on{background:var(--ms-blue)}
+.toggle-sw.off{background:var(--ms-gray4)}
+.toggle-sw::after{content:'';position:absolute;width:14px;height:14px;border-radius:50%;background:#fff;top:2px;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.toggle-sw.on::after{left:20px}
+.toggle-sw.off::after{left:2px}
+
+/* ══ LICENSE ══ */
+.lic-bar{height:10px;border-radius:5px;background:var(--ms-gray3);overflow:hidden;margin:6px 0}
+.lic-fill{height:100%;border-radius:5px;background:var(--ms-blue);transition:width .5s}
+
+/* ══ AUDIT LOG ══ */
+.audit-row{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--ms-gray3)}
+.audit-row:last-child{border-bottom:none}
+.audit-ico{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.audit-action{font-size:13px;font-weight:500;color:var(--ms-gray7)}
+.audit-detail{font-size:12px;color:var(--ms-gray5);margin-top:2px}
+.audit-time{font-size:11px;color:var(--ms-gray4);font-family:var(--mono);white-space:nowrap;margin-left:auto;flex-shrink:0}
+
+/* Views */
+.view{display:none;animation:fadeIn .16s ease}
+.view.show{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* Responsive */
+@media(max-width:1200px){.kpi-grid{grid-template-columns:repeat(2,1fr)}.two-col,.three-col{grid-template-columns:1fr}}
+@media(max-width:900px){.nav{display:none}.detail-panel.open{width:320px}}
+</style>
+</head>
+<body>
+
+<!-- ══ TOP BAR ══ -->
+<header class="topbar">
+  <div class="tb-hamburger" onclick="toggleNav()"><i class="ti ti-menu-2"></i></div>
+  <div class="ms-logo">
+    <svg viewBox="0 0 22 22" fill="none"><rect x="0" y="0" width="10" height="10" fill="#f25022"/><rect x="12" y="0" width="10" height="10" fill="#7fba00"/><rect x="0" y="12" width="10" height="10" fill="#00a4ef"/><rect x="12" y="12" width="10" height="10" fill="#ffb900"/></svg>
+    <div class="ms-logo-text">Microsoft</div>
+    <div class="ms-logo-divider"></div>
+    <div class="ms-logo-product">Entra ID</div>
+  </div>
+  <div class="tb-search">
+    <i class="ti ti-search"></i>
+    <input placeholder="Search resources, services, and docs" id="global-search" oninput="handleGlobalSearch(this.value)"/>
+  </div>
+  <div class="tb-right">
+    <div class="sync-indicator" onclick="openSync()" title="ITSM Sync Status">
+      <div class="s-dot"></div>
+      <span>ServiceNow Synced</span>
+    </div>
+    <div class="tb-icon" title="Notifications" onclick="toast('3 alerts require attention — MFA policy gap detected','warning')"><i class="ti ti-bell"></i><div class="tb-badge"></div></div>
+    <div class="tb-icon" title="Settings"><i class="ti ti-settings"></i></div>
+    <div class="tb-icon" title="Help"><i class="ti ti-help-circle"></i></div>
+    <div class="tb-icon" title="Cloud Shell"><i class="ti ti-terminal"></i></div>
+    <div class="tb-avatar" onclick="toast('Signed in as: admin@corp.onmicrosoft.com','info')" title="You (Global Admin)">GA</div>
+  </div>
+</header>
+
+<!-- ══ APP SHELL ══ -->
+<div class="app">
+
+<!-- ══ LEFT NAV ══ -->
+<nav class="nav" id="nav">
+  <div class="nav-section">
+    <div class="nav-link active" data-view="overview" onclick="nav('overview',this)"><i class="ti ti-layout-dashboard"></i><span>Overview</span></div>
+  </div>
+  <div class="nav-divider"></div>
+  <div class="nav-section">
+    <div class="nav-section-label">Manage</div>
+    <div class="nav-link" data-view="users" onclick="nav('users',this)"><i class="ti ti-users"></i><span>Users</span><span class="nl-badge" id="nb-users">18</span></div>
+    <div class="nav-link" data-view="groups" onclick="nav('groups',this)"><i class="ti ti-users-group"></i><span>Groups</span></div>
+    <div class="nav-link" data-view="devices" onclick="nav('devices',this)"><i class="ti ti-device-laptop"></i><span>Devices</span></div>
+    <div class="nav-link" data-view="apps" onclick="nav('apps',this)"><i class="ti ti-apps"></i><span>Enterprise apps</span></div>
+    <div class="nav-link" data-view="licenses" onclick="nav('licenses',this)"><i class="ti ti-certificate"></i><span>Licenses</span></div>
+  </div>
+  <div class="nav-divider"></div>
+  <div class="nav-section">
+    <div class="nav-section-label">Monitor</div>
+    <div class="nav-link" data-view="signin-logs" onclick="nav('signin-logs',this)"><i class="ti ti-activity"></i><span>Sign-in logs</span></div>
+    <div class="nav-link" data-view="audit-logs" onclick="nav('audit-logs',this)"><i class="ti ti-clipboard-list"></i><span>Audit logs</span></div>
+    <div class="nav-link" data-view="identity-protection" onclick="nav('identity-protection',this)"><i class="ti ti-shield-check"></i><span>Identity Protection</span><span class="nl-badge orange">3</span></div>
+  </div>
+  <div class="nav-divider"></div>
+  <div class="nav-section">
+    <div class="nav-section-label">Protection</div>
+    <div class="nav-link" data-view="conditional-access" onclick="nav('conditional-access',this)"><i class="ti ti-shield-lock"></i><span>Conditional Access</span></div>
+    <div class="nav-link" data-view="mfa" onclick="nav('mfa',this)"><i class="ti ti-key"></i><span>MFA</span><span class="nl-badge orange" id="nb-mfa">1</span></div>
+    <div class="nav-link" data-view="sspr" onclick="nav('sspr',this)"><i class="ti ti-refresh"></i><span>Password reset</span></div>
+  </div>
+  <div class="nav-divider"></div>
+  <div class="nav-section">
+    <div class="nav-section-label">ServiceNow</div>
+    <div class="nav-link" onclick="openSync()"><i class="ti ti-refresh"></i><span>ITSM Ticket Sync</span><span class="nl-badge" id="nb-tickets">10</span></div>
+    <div class="nav-link" onclick="window.open('index.html','_blank')"><i class="ti ti-external-link"></i><span>Open ITSM Portal</span></div>
+    <div class="nav-link" onclick="window.open('ad-console.html','_blank')"><i class="ti ti-server"></i><span>AD Console</span></div>
+  </div>
+  <div class="nav-footer">
+    <div class="nav-link" style="font-size:12px;color:rgba(255,255,255,.4)"><i class="ti ti-info-circle"></i><span>corp.onmicrosoft.com</span></div>
+  </div>
+</nav>
+
+<!-- ══ MAIN ══ -->
+<div class="main">
+<div class="page-area" id="page-area">
+
+<!-- OVERVIEW -->
+<div class="view show" id="v-overview">
+  <div class="page-hdr">
+    <div class="breadcrumb"><span>Home</span><span class="sep">›</span><span class="cur">Entra ID Overview</span></div>
+    <div class="page-title"><i class="ti ti-layout-dashboard"></i>Overview — corp.onmicrosoft.com</div>
+    <div class="page-sub">Microsoft Entra ID P2 · Tenant ID: a1b2c3d4-e5f6-7890-abcd-ef1234567890</div>
+  </div>
+  <div class="kpi-grid" id="ov-kpi"></div>
+  <div class="two-col">
+    <div class="ms-card">
+      <div class="ms-card-hdr"><span class="ms-card-title">Recent sign-in activity</span><span class="ms-card-action" onclick="nav('signin-logs',document.querySelector('[data-view=signin-logs]'))">View all</span></div>
+      <div id="ov-signin"></div>
+    </div>
+    <div class="ms-card">
+      <div class="ms-card-hdr"><span class="ms-card-title">Identity Protection alerts</span><span class="ms-card-action" onclick="nav('identity-protection',document.querySelector('[data-view=identity-protection]'))">View all</span></div>
+      <div id="ov-risks"></div>
+    </div>
+  </div>
+  <div class="two-col">
+    <div class="ms-card">
+      <div class="ms-card-hdr"><span class="ms-card-title">ServiceNow — Access tickets</span><span class="ms-card-action" onclick="openSync()">Open sync</span></div>
+      <div id="ov-tickets"></div>
+    </div>
+    <div class="ms-card">
+      <div class="ms-card-hdr"><span class="ms-card-title">MFA registration status</span><span class="ms-card-action" onclick="nav('mfa',document.querySelector('[data-view=mfa]'))">Manage</span></div>
+      <div id="ov-mfa"></div>
+    </div>
+  </div>
+</div>
+
+<!-- USERS -->
+<div class="view" id="v-users">
+  <div class="page-hdr">
+    <div class="breadcrumb"><span>Home</span><span class="sep">›</span><span>Entra ID</span><span class="sep">›</span><span class="cur">Users</span></div>
+    <div class="page-title"><i class="ti ti-users"></i>All users</div>
+    <div class="page-sub">Manage user accounts, properties, and access in your directory</div>
+  </div>
+  <div class="cmd-bar">
+    <button class="ms-btn primary" onclick="openModal('new-user')"><i class="ti ti-user-plus"></i>New user</button>
+    <button class="ms-btn" onclick="openModal('invite-guest')"><i class="ti ti-user-share"></i>Invite external user</button>
+    <div class="cmd-sep"></div>
+    <button class="ms-btn" id="btn-reset-pwd" onclick="bulkAction('reset')" disabled><i class="ti ti-key"></i>Reset password</button>
+    <button class="ms-btn" id="btn-mfa-force" onclick="bulkAction('mfa')" disabled><i class="ti ti-shield"></i>Require MFA re-register</button>
+    <button class="ms-btn danger" id="btn-disable" onclick="bulkAction('disable')" disabled><i class="ti ti-user-off"></i>Disable</button>
+    <button class="ms-btn danger" id="btn-delete" onclick="bulkAction('delete')" disabled><i class="ti ti-trash"></i>Delete</button>
+    <div class="cmd-right">
+      <button class="ms-btn" onclick="exportUsers()"><i class="ti ti-download"></i>Download</button>
+      <button class="ms-btn" onclick="refreshUsers()"><i class="ti ti-refresh"></i>Refresh</button>
+    </div>
+  </div>
+  <div class="filter-bar">
+    <div class="ms-search"><i class="ti ti-search"></i><input placeholder="Search by name, UPN, email…" id="user-search" oninput="filterUsers()"/></div>
+    <select class="ms-select" id="f-status" onchange="filterUsers()"><option value="">All users</option><option value="active">Enabled</option><option value="disabled">Disabled</option><option value="locked">Locked</option><option value="expired">Password expired</option><option value="noMFA">No MFA</option></select>
+    <select class="ms-select" id="f-type" onchange="filterUsers()"><option value="">All types</option><option value="member">Member</option><option value="guest">Guest</option><option value="service">Service account</option></select>
+    <select class="ms-select" id="f-dept" onchange="filterUsers()"><option value="">All departments</option><option>Finance</option><option>HR</option><option>Sales</option><option>Legal</option><option>IT</option><option>Engineering</option><option>Operations</option><option>Management</option></select>
+    <span class="filter-count" id="user-count">— users</span>
+  </div>
+  <div class="ms-table-wrap">
+    <table class="ms-table">
+      <thead><tr>
+        <th><input type="checkbox" id="chk-all" onchange="selectAll(this)"/></th>
+        <th onclick="sortUsers('name')">Display name</th>
+        <th onclick="sortUsers('upn')">User principal name</th>
+        <th>Account status</th><th>User type</th>
+        <th onclick="sortUsers('dept')">Department</th>
+        <th>MFA</th><th>Last sign-in</th><th>Source</th><th>Actions</th>
+      </tr></thead>
+      <tbody id="user-tbody"></tbody>
+    </table>
+    <div class="table-footer">
+      <span id="tbl-showing">—</span>
+      <div class="pager" id="pager"></div>
+    </div>
+  </div>
+</div>
+
+<!-- GROUPS -->
+<div class="view" id="v-groups">
+  <div class="page-hdr">
+    <div class="breadcrumb"><span>Home</span><span class="sep">›</span><span>Entra ID</span><span class="sep">›</span><span class="cur">Groups</span></div>
+    <div class="page-title"><i class="ti ti-users-group"></i>Groups</div>
+    <div class="page-sub">Manage security groups, Microsoft 365 groups and distribution lists</div>
+  </div>
+  <div class="cmd-bar">
+    <button class="ms-btn primary" onclick="openModal('new-group')"><i class="ti ti-plus"></i>New group</button>
+    <button class="ms-btn" onclick="toast('Downloading group list…','info')"><i class="ti ti-download"></i>Download</button>
+    <button class="ms-btn" onclick="toast('Groups refreshed','info')"><i class="ti ti-refresh"></i>Refresh</button>
+  </div>
+  <div class="filter-bar">
+    <div class="ms-search"><i class="ti ti-search"></i><input placeholder="Search groups…" id="grp-search" oninput="filterGroups()"/></div>
+    <select class="ms-select" onchange="filterGroups()"><option>All groups</option><option>Security</option><option>Microsoft 365</option><option>Distribution</option></select>
+    <span class="filter-count" id="grp-count">— groups</span>
+  </div>
+  <div class="ms-table-wrap">
+    <table class="ms-table">
+      <thead><tr><th><input type="checkbox"/></th><th>Name</th><th>Type</th><th>Membership type</th><th>Members</th><th>Email</th><th>Description</th><th>Actions</th></tr></thead>
+      <tbody id="grp-tbody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- DEVICES -->
+<div class="view" id="v-devices">
+  <div class="page-hdr">
+    <div class="breadcrumb"><span>Home</span><span class="sep">›</span><span>Entra ID</span><span class="sep">›</span><span class="cur">Devices</span></div>
+    <div class="page-title"><i class="ti ti-device-laptop"></i>Devices</div>
+    <div class="page-sub">View and manage all registered and joined devices in your tenant</div>
+  </div>
+  <div class="tab-bar">
+    <div class="tab active" onclick="setDeviceTab('all',this)">All devices</div>
+    <div class="tab" onclick="setDeviceTab('compliant',this)">Compliant</div>
+    <div class="tab" onclick="setDeviceTab('noncompliant',this)">Non-compliant</div>
+    <div class="tab" onclick="setDeviceTab('stale',this)">Stale devices</div>
+  </div>
+  <div id="device-content"></div>
+</div>
+
+<!-- ENTERPRISE APPS -->
+<div class="view" id="v-apps">
+  <div class="page-hdr">
+    <div class="breadcrumb"><span>Home</span><span class="sep">›</span><span>Entra ID</span><span class="sep">›</span><span class="cur">Enterprise applications</span></div>
+    <div class="page-title"><i class="ti ti-apps"></i>Enterprise applications</div>
+    <div class="page-sub">Manage SSO and access to your applications</div>
+  </div>
+  <div id="apps-content"></div>
+</div>
+
+<!-- LICENSES -->
+<div class="view" id="v-licenses">
+  <div class="page-hdr">
+    <div class="breadcrumb"><span>Home</span><span class="sep">›</span><span>Entra ID</span><span class="sep">›</span><span class="cur">Licenses</span></div>
+    <div class="page-title"><i class="ti ti-certificate"></i>Licenses</div>
+    <div class="page-sub">Manage Microsoft 365 license assignments across your organisation</div>
+  </div>
+  <div id="licenses-content"></div>
+</div>
+
+<!-- SIGN-IN LOGS -->
+<div class="view" id="v-signin-logs">
+  <div class="page-hdr">
+    <div class="breadcrumb"><span>Home</span><span class="sep">›</span><span>Entra ID</span><span class="sep">›</span><span class="cur">Sign-in logs</span></div>
+    <div class="page-title"><i class="ti ti-activity"></i>Sign-in logs</div>
+    <div class="page-sub">Interactive sign-in activity for the last 30 days</div>
+  </div>
+  <div class="cmd-bar">
+    <button class="ms-btn"><i class="ti ti-filter"></i>Add filters</button>
+    <button class="ms-btn"><i class="ti ti-calendar"></i>Last 30 days</button>
+    <button class="ms-btn" onclick="toast('Downloading sign-in logs…','info')"><i class="ti ti-download"></i>Download</button>
+    <button class="ms-btn" onclick="renderSigninLogs()"><i class="ti ti-refresh"></i>Refresh</button>
+  </div>
+  <div id="signin-content"></div>
+</div>
+
+<!-- AUDIT LOGS -->
+<div class="view" id="v-audit-logs">
+  <div class="page-hdr">
+    <div class="breadcrumb"><span>Home</span><span class="sep">›</span><span>Entra ID</span><span class="sep">›</span><span class="cur">Audit logs</span></div>
+    <div class="page-title"><i class="ti ti-clipboard-list"></i>Audit logs</div>
+    <div class="page-sub">Administrative activities and changes in your directory</div>
+  </div>
+  <div id="audit-content"></div>
+</div>
+
+<!-- IDENTITY PROTECTION -->
+<div class="view" id="v-identity-protection">
+  <div class="page-hdr">
+    <div class="breadcrumb"><span>Home</span><span class="sep">›</span><span>Entra ID</span><span class="sep">›</span><span class="cur">Identity Protection</span></div>
+    <div class="page-title"><i class="ti ti-shield-check"></i>Identity Protection</div>
+    <div class="page-sub">Detect, investigate, and remediate identity-based risks</div>
+  </div>
+  <div id="idp-content"></div>
+</div>
+
+<!-- CONDITIONAL ACCESS -->
+<div class="view" id="v-conditional-access">
+  <div class="page-hdr">
+    <div class="breadcrumb"><span>Home</span><span class="sep">›</span><span>Entra ID</span><span class="sep">›</span><span class="cur">Conditional Access</span></div>
+    <div class="page-title"><i class="ti ti-shield-lock"></i>Conditional Access</div>
+    <div class="page-sub">Control access to applications based on conditions and signals</div>
+  </div>
+  <div id="ca-content"></div>
+</div>
+
+<!-- MFA -->
+<div class="view" id="v-mfa">
+  <div class="page-hdr">
+    <div class="breadcrumb"><span>Home</span><span class="sep">›</span><span>Entra ID</span><span class="sep">›</span><span class="cur">Multifactor authentication</span></div>
+    <div class="page-title"><i class="ti ti-key"></i>Multifactor authentication</div>
+    <div class="page-sub">Manage MFA registration, methods, and policies for your users</div>
+  </div>
+  <div id="mfa-content"></div>
+</div>
+
+<!-- SSPR -->
+<div class="view" id="v-sspr">
+  <div class="page-hdr">
+    <div class="breadcrumb"><span>Home</span><span class="sep">›</span><span>Entra ID</span><span class="sep">›</span><span class="cur">Password reset</span></div>
+    <div class="page-title"><i class="ti ti-refresh"></i>Self-service password reset</div>
+    <div class="page-sub">Configure and monitor the self-service password reset feature</div>
+  </div>
+  <div id="sspr-content"></div>
+</div>
+
+</div><!-- end page-area -->
+</div><!-- end main -->
+
+<!-- ══ DETAIL PANEL ══ -->
+<div class="detail-panel" id="detail-panel">
+  <div class="dp-topbar">
+    <div class="dp-title" id="dp-title">User details</div>
+    <button class="dp-close" onclick="closeDP()"><i class="ti ti-x"></i></button>
+  </div>
+  <div class="dp-scroll" id="dp-scroll"></div>
+  <div class="dp-actions-row" id="dp-actions"></div>
+</div>
+
+</div><!-- end app -->
+
+<!-- ══ MODAL ══ -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeMO(event)">
+  <div class="modal" id="modal">
+    <div class="modal-hdr" id="modal-hdr"></div>
+    <div class="modal-body" id="modal-body"></div>
+    <div class="modal-ftr" id="modal-ftr"></div>
+  </div>
+</div>
+
+<!-- ══ SYNC PANEL ══ -->
+<div class="sync-panel" id="sync-panel" onclick="if(event.target===this)closeSync()">
+  <div class="sync-drawer">
+    <div class="sync-hdr">
+      <div>
+        <div style="font-size:15px;font-weight:600;color:var(--ms-gray7)">ServiceNow ITSM Sync</div>
+        <div style="font-size:12px;color:var(--ms-gray5);margin-top:2px;display:flex;align-items:center;gap:6px"><div class="ms-dot dot-green"></div>Live · Last sync: just now</div>
+      </div>
+      <button class="ms-btn" onclick="closeSync()"><i class="ti ti-x"></i>Close</button>
+    </div>
+    <div class="sync-body" id="sync-body"></div>
+  </div>
+</div>
+
+<!-- ══ TOASTS ══ -->
+<div class="toast-rack" id="toast-rack"></div>
+<script>
+/* ══════════════════════════════════════════
+   DATA — Shared with ServiceNow ITSM
+══════════════════════════════════════════ */
+const TENANT = 'corp.onmicrosoft.com';
+const DOMAIN = 'corp.local';
+
+const USERS = [
+  {id:'U01',name:'Priya Mehta',fn:'Priya',ln:'Mehta',upn:'p.mehta@corp.onmicrosoft.com',email:'p.mehta@corp.local',dept:'Finance',title:'Finance Analyst',status:'active',type:'member',source:'AD synced',mfa:true,mfaMethod:'Authenticator app',pwdExpiry:'45 days',lastSignIn:'2 min ago',created:'Jan 15 2022',groups:['Finance-Team','All-Staff','VPN-Users','SharePoint-Finance-RW'],licenses:['Microsoft 365 E3'],risk:'none',signins:12,failedSignins:0,locked:false,manager:'Sunita Kapoor',phone:'+44 20 1234 4421',tickets:['INC2047','INC2044'],location:'London, UK',os:'Windows 11',device:'DESKTOP-PM012',col:{bg:'#dde3f2',fg:'#2563eb'}},
+  {id:'U02',name:'Arjun Singh',fn:'Arjun',ln:'Singh',upn:'a.singh@corp.onmicrosoft.com',email:'a.singh@corp.local',dept:'Engineering',title:'Senior Developer',status:'active',type:'member',source:'AD synced',mfa:true,mfaMethod:'Authenticator app',pwdExpiry:'12 days',lastSignIn:'15 min ago',created:'Mar 8 2022',groups:['Engineering-Dev','All-Staff','VPN-Users','GitHub-Corp'],licenses:['Microsoft 365 E5'],risk:'medium',signins:8,failedSignins:2,locked:false,manager:'V. Patel',phone:'+44 20 1234 4501',tickets:['INC2041'],location:'London, UK',os:'Windows 11',device:'PREC-AS7560',col:{bg:'#dcfce7',fg:'#16a34a'}},
+  {id:'U03',name:'Ritika Verma',fn:'Ritika',ln:'Verma',upn:'r.verma@corp.onmicrosoft.com',email:'r.verma@corp.local',dept:'Sales',title:'Account Executive',status:'active',type:'member',source:'AD synced',mfa:true,mfaMethod:'SMS',pwdExpiry:'67 days',lastSignIn:'1h ago',created:'Aug 12 2021',groups:['Sales-Team','All-Staff','VPN-Users','Salesforce-Users'],licenses:['Microsoft 365 E3'],risk:'none',signins:24,failedSignins:0,locked:false,manager:'D. Shah',phone:'+44 20 1234 4312',tickets:['INC2049'],location:'Manchester, UK',os:'Windows 11',device:'LAPTOP-RV001',col:{bg:'#fee2e2',fg:'#dc2626'}},
+  {id:'U04',name:'Manoj Patel',fn:'Manoj',ln:'Patel',upn:'m.patel@corp.onmicrosoft.com',email:'m.patel@corp.local',dept:'HR',title:'HR Business Partner',status:'locked',type:'member',source:'AD synced',mfa:true,mfaMethod:'Authenticator app',pwdExpiry:'Expired',lastSignIn:'5h ago',created:'Nov 3 2020',groups:['HR-Team','All-Staff','SharePoint-HR-RW'],licenses:['Microsoft 365 E3'],risk:'high',signins:0,failedSignins:5,locked:true,manager:'C. Iyer',phone:'+44 20 1234 4205',tickets:['INC2044'],location:'London, UK',os:'Windows 11',device:'DESKTOP-MP044',col:{bg:'#fef3c7',fg:'#d97706'}},
+  {id:'U05',name:'Tanvi Nair',fn:'Tanvi',ln:'Nair',upn:'t.nair@corp.onmicrosoft.com',email:'t.nair@corp.local',dept:'Legal',title:'Legal Counsel',status:'active',type:'member',source:'AD synced',mfa:false,mfaMethod:'Not registered',pwdExpiry:'89 days',lastSignIn:'3h ago',created:'Feb 19 2021',groups:['Legal-Team','All-Staff','SharePoint-Legal-RW'],licenses:['Microsoft 365 E3'],risk:'high',signins:6,failedSignins:0,locked:false,manager:'R. Ghosh',phone:'+44 20 1234 4188',tickets:['INC2042'],location:'London, UK',os:'Windows 11',device:'LAPTOP-TN088',col:{bg:'#ede9fe',fg:'#7c3aed'}},
+  {id:'U06',name:'Dev Kumar',fn:'Dev',ln:'Kumar',upn:'d.kumar@corp.onmicrosoft.com',email:'d.kumar@corp.local',dept:'Finance',title:'Finance Manager',status:'active',type:'member',source:'AD synced',mfa:true,mfaMethod:'Authenticator app',pwdExpiry:'23 days',lastSignIn:'30 min ago',created:'Mar 1 2019',groups:['Finance-Team','Finance-Managers','All-Staff','VPN-Users','SAP-Finance'],licenses:['Microsoft 365 E5'],risk:'none',signins:19,failedSignins:0,locked:false,manager:'CFO',phone:'+44 20 1234 4420',tickets:[],location:'London, UK',os:'Windows 11',device:'DESKTOP-DK006',col:{bg:'#dde3f2',fg:'#2563eb'}},
+  {id:'U07',name:'Siddharth Rao',fn:'Siddharth',ln:'Rao',upn:'s.rao@corp.onmicrosoft.com',email:'s.rao@corp.local',dept:'IT',title:'IT Support Engineer',status:'active',type:'member',source:'AD synced',mfa:true,mfaMethod:'Authenticator app',pwdExpiry:'78 days',lastSignIn:'5 min ago',created:'Jun 22 2022',groups:['IT-Staff','IT-Admins','All-Staff','VPN-Users','SCCM-Admins'],licenses:['Microsoft 365 E5'],risk:'none',signins:34,failedSignins:0,locked:false,manager:'IT Manager',phone:'+44 20 1234 4601',tickets:[],location:'London, UK',os:'Windows 11',device:'LAPTOP-SR007',col:{bg:'#dcfce7',fg:'#16a34a'}},
+  {id:'U08',name:'Kavya Sharma',fn:'Kavya',ln:'Sharma',upn:'k.sharma@corp.onmicrosoft.com',email:'k.sharma@corp.local',dept:'Sales',title:'Sales Manager',status:'active',type:'member',source:'AD synced',mfa:true,mfaMethod:'Authenticator app',pwdExpiry:'55 days',lastSignIn:'2h ago',created:'May 14 2020',groups:['Sales-Team','Sales-Managers','All-Staff','VPN-Users','Salesforce-Admin'],licenses:['Microsoft 365 E5'],risk:'none',signins:15,failedSignins:0,locked:false,manager:'VP Sales',phone:'+44 20 1234 4310',tickets:[],location:'Manchester, UK',os:'Windows 11',device:'LAPTOP-KS008',col:{bg:'#fee2e2',fg:'#dc2626'}},
+  {id:'U09',name:'svc-backup',fn:'svc','ln':'backup',upn:'svc-backup@corp.onmicrosoft.com',email:'svc-backup@corp.local',dept:'Infrastructure',title:'Service Account',status:'active',type:'service',source:'Cloud only',mfa:false,mfaMethod:'N/A',pwdExpiry:'Never',lastSignIn:'2 min ago',created:'Jan 5 2019',groups:['Service-Accounts','Backup-Operators'],licenses:[],risk:'none',signins:2400,failedSignins:0,locked:false,manager:'Infrastructure',phone:'N/A',tickets:[],location:'N/A',os:'N/A',device:'N/A',col:{bg:'#f0fdf4',fg:'#15803d'}},
+  {id:'U10',name:'svc-exchange',fn:'svc',ln:'exchange',upn:'svc-exchange@corp.onmicrosoft.com',email:'svc-exchange@corp.local',dept:'Infrastructure',title:'Service Account',status:'active',type:'service',source:'AD synced',mfa:false,mfaMethod:'N/A',pwdExpiry:'Never',lastSignIn:'1 min ago',created:'Jan 5 2019',groups:['Service-Accounts','Exchange-Service','Organization-Management'],licenses:[],risk:'none',signins:8000,failedSignins:0,locked:false,manager:'Infrastructure',phone:'N/A',tickets:[],location:'N/A',os:'N/A',device:'N/A',col:{bg:'#f0fdf4',fg:'#15803d'}},
+  {id:'U11',name:'James Porter',fn:'James',ln:'Porter',upn:'j.porter@corp.onmicrosoft.com',email:'j.porter@corp.local',dept:'N/A',title:'Former Employee',status:'disabled',type:'member',source:'AD synced',mfa:false,mfaMethod:'Deregistered',pwdExpiry:'Expired',lastSignIn:'6 months ago',created:'Apr 1 2021',groups:[],licenses:[],risk:'none',signins:0,failedSignins:0,locked:false,manager:'N/A',phone:'N/A',tickets:[],location:'N/A',os:'N/A',device:'N/A',col:{bg:'#f3f4f6',fg:'#6b7280'}},
+  {id:'U12',name:'Laura Chen',fn:'Laura',ln:'Chen',upn:'l.chen@corp.onmicrosoft.com',email:'l.chen@corp.local',dept:'N/A',title:'Former Employee',status:'disabled',type:'member',source:'AD synced',mfa:false,mfaMethod:'Deregistered',pwdExpiry:'Expired',lastSignIn:'3 months ago',created:'Jan 10 2020',groups:[],licenses:[],risk:'none',signins:0,failedSignins:0,locked:false,manager:'N/A',phone:'N/A',tickets:[],location:'N/A',os:'N/A',device:'N/A',col:{bg:'#f3f4f6',fg:'#6b7280'}},
+  {id:'U13',name:'ext-consultant',fn:'External',ln:'Consultant',upn:'ext.consultant@corp.onmicrosoft.com',email:'ext.consultant@corp.local',dept:'External',title:'Contractor',status:'active',type:'guest',source:'Invited',mfa:true,mfaMethod:'Authenticator app',pwdExpiry:'90 days',lastSignIn:'1 week ago',created:'Nov 5 2023',groups:['Contractors','VPN-Contractors'],licenses:['Teams Essentials'],risk:'none',signins:5,failedSignins:0,locked:false,manager:'Project Manager',phone:'N/A',tickets:[],location:'External',os:'macOS',device:'Personal',col:{bg:'#faf5ff',fg:'#7c3aed'}},
+  {id:'U14',name:'Rajesh Kumar',fn:'Rajesh',ln:'Kumar',upn:'r.kumar@corp.onmicrosoft.com',email:'r.kumar@corp.local',dept:'IT',title:'Senior IT Support',status:'active',type:'member',source:'AD synced',mfa:true,mfaMethod:'Authenticator app',pwdExpiry:'34 days',lastSignIn:'1 min ago',created:'Sep 3 2019',groups:['IT-Staff','IT-Admins','All-Staff','VPN-Users','SCCM-Admins','AD-Readers'],licenses:['Microsoft 365 E5'],risk:'none',signins:41,failedSignins:0,locked:false,manager:'IT Manager',phone:'+44 20 1234 4602',tickets:['INC2048','INC2043'],location:'London, UK',os:'Windows 11',device:'LAPTOP-RK014',col:{bg:'#dcfce7',fg:'#16a34a'}},
+  {id:'U15',name:'Ananya Das',fn:'Ananya',ln:'Das',upn:'a.das@corp.onmicrosoft.com',email:'a.das@corp.local',dept:'IT',title:'IT Support Engineer',status:'active',type:'member',source:'AD synced',mfa:true,mfaMethod:'Authenticator app',pwdExpiry:'61 days',lastSignIn:'8 min ago',created:'Feb 14 2023',groups:['IT-Staff','All-Staff','VPN-Users','Helpdesk-L1'],licenses:['Microsoft 365 E3'],risk:'none',signins:22,failedSignins:0,locked:false,manager:'IT Manager',phone:'+44 20 1234 4603',tickets:[],location:'London, UK',os:'Windows 11',device:'LAPTOP-AD015',col:{bg:'#dcfce7',fg:'#16a34a'}},
+  {id:'U16',name:'Sunita Kapoor',fn:'Sunita',ln:'Kapoor',upn:'s.kapoor@corp.onmicrosoft.com',email:'s.kapoor@corp.local',dept:'Finance',title:'CFO',status:'active',type:'member',source:'AD synced',mfa:true,mfaMethod:'Authenticator app + FIDO2',pwdExpiry:'89 days',lastSignIn:'4h ago',created:'Jan 2 2018',groups:['Finance-Team','Finance-Managers','Executive-Team','All-Staff','VPN-Users','SAP-Finance'],licenses:['Microsoft 365 E5'],risk:'none',signins:9,failedSignins:0,locked:false,manager:'CEO',phone:'+44 20 1234 4001',tickets:[],location:'London, UK',os:'Windows 11',device:'LAPTOP-SK016',col:{bg:'#dde3f2',fg:'#2563eb'}},
+  {id:'U17',name:'Pooja Singh',fn:'Pooja',ln:'Singh',upn:'p.singh@corp.onmicrosoft.com',email:'p.singh@corp.local',dept:'HR',title:'HR Coordinator',status:'expired',type:'member',source:'AD synced',mfa:true,mfaMethod:'Authenticator app',pwdExpiry:'Expired',lastSignIn:'2 weeks ago',created:'Mar 7 2022',groups:['HR-Team','All-Staff'],licenses:['Microsoft 365 E3'],risk:'none',signins:0,failedSignins:0,locked:false,manager:'HR Manager',phone:'+44 20 1234 4206',tickets:[],location:'London, UK',os:'Windows 11',device:'DESKTOP-PS017',col:{bg:'#fef9c3',fg:'#a16207'}},
+  {id:'U18',name:'svc-sccm',fn:'svc',ln:'sccm',upn:'svc-sccm@corp.onmicrosoft.com',email:'svc-sccm@corp.local',dept:'Desktop',title:'Service Account',status:'active',type:'service',source:'AD synced',mfa:false,mfaMethod:'N/A',pwdExpiry:'Never',lastSignIn:'2 min ago',created:'Mar 1 2019',groups:['Service-Accounts','SCCM-Service'],licenses:[],risk:'none',signins:5500,failedSignins:0,locked:false,manager:'Desktop Team',phone:'N/A',tickets:[],location:'N/A',os:'N/A',device:'N/A',col:{bg:'#f0fdf4',fg:'#15803d'}},
+];
+
+const GROUPS = [
+  {id:'G01',name:'All-Staff',type:'Security',membership:'Assigned',members:156,email:'all-staff@corp.onmicrosoft.com',desc:'All full-time employees'},
+  {id:'G02',name:'IT-Admins',type:'Security',membership:'Assigned',members:8,email:'it-admins@corp.onmicrosoft.com',desc:'IT administrators with elevated rights'},
+  {id:'G03',name:'Finance-Team',type:'Security',membership:'Assigned',members:24,email:'finance@corp.onmicrosoft.com',desc:'Finance department members'},
+  {id:'G04',name:'VPN-Users',type:'Security',membership:'Assigned',members:89,email:'',desc:'Permitted remote VPN access'},
+  {id:'G05',name:'Engineering-Dev',type:'Microsoft 365',membership:'Assigned',members:18,email:'engineering@corp.onmicrosoft.com',desc:'Software development team'},
+  {id:'G06',name:'Sales-Team',type:'Security',membership:'Assigned',members:32,email:'sales@corp.onmicrosoft.com',desc:'Sales department'},
+  {id:'G07',name:'HR-Team',type:'Security',membership:'Assigned',members:11,email:'hr@corp.onmicrosoft.com',desc:'Human Resources'},
+  {id:'G08',name:'Executive-Team',type:'Security',membership:'Assigned',members:6,email:'exec@corp.onmicrosoft.com',desc:'C-Suite and VP level'},
+  {id:'G09',name:'Service-Accounts',type:'Security',membership:'Assigned',members:12,email:'',desc:'Managed service accounts'},
+  {id:'G10',name:'Contractors',type:'Security',membership:'Assigned',members:5,email:'',desc:'External contractors — limited access'},
+  {id:'G11',name:'DL-AllStaff',type:'Distribution',membership:'Assigned',members:156,email:'allstaff-dl@corp.onmicrosoft.com',desc:'All staff email distribution list'},
+  {id:'G12',name:'Finance-Managers',type:'Security',membership:'Assigned',members:4,email:'',desc:'Finance management level access'},
+  {id:'G13',name:'Helpdesk-L1',type:'Security',membership:'Assigned',members:6,email:'helpdesk@corp.onmicrosoft.com',desc:'Tier 1 help desk agents'},
+  {id:'G14',name:'SharePoint-HR-RW',type:'Security',membership:'Assigned',members:11,email:'',desc:'HR SharePoint read/write'},
+  {id:'G15',name:'Legal-Team',type:'Security',membership:'Assigned',members:7,email:'legal@corp.onmicrosoft.com',desc:'Legal department'},
+];
+
+const DEVICES = [
+  {name:'DESKTOP-PM012',type:'Laptop',os:'Windows 11 22H2',user:'p.mehta',joined:'Azure AD',compliant:true,managed:'Intune',bitlocker:true,lastSeen:'5 min ago',status:'Online'},
+  {name:'PREC-AS7560',type:'Workstation',os:'Windows 11 23H2',user:'a.singh',joined:'Hybrid Azure AD',compliant:true,managed:'Intune',bitlocker:true,lastSeen:'2 min ago',status:'Online'},
+  {name:'LAPTOP-RV001',type:'Laptop',os:'Windows 11 22H2',user:'r.verma',joined:'Azure AD',compliant:true,managed:'Intune',bitlocker:true,lastSeen:'1h ago',status:'Online'},
+  {name:'DC-PROD-01',type:'Server',os:'Windows Server 2022',user:'N/A',joined:'AD joined',compliant:false,managed:'GPO',bitlocker:false,lastSeen:'1 min ago',status:'Online'},
+  {name:'EXCH-PROD-01',type:'Server',os:'Windows Server 2019',user:'N/A',joined:'AD joined',compliant:false,managed:'GPO',bitlocker:false,lastSeen:'1 min ago',status:'Online'},
+  {name:'LAPTOP-TN088',type:'Laptop',os:'Windows 11 22H2',user:'t.nair',joined:'Azure AD',compliant:true,managed:'Intune',bitlocker:true,lastSeen:'3h ago',status:'Online'},
+  {name:'DESKTOP-OLD-JP',type:'Desktop',os:'Windows 10 21H2',user:'Unassigned',joined:'AD joined',compliant:false,managed:'None',bitlocker:true,lastSeen:'6 months ago',status:'Offline'},
+  {name:'LAPTOP-RK014',type:'Laptop',os:'Windows 11 23H2',user:'r.kumar',joined:'Hybrid Azure AD',compliant:true,managed:'Intune',bitlocker:true,lastSeen:'1 min ago',status:'Online'},
+];
+
+const APPS = [
+  {name:'Microsoft 365',icon:'ti-brand-office',users:152,sso:'Azure AD',status:'Active',type:'Microsoft'},
+  {name:'Salesforce',icon:'ti-brand-salesforce',users:34,sso:'SAML 2.0',status:'Active',type:'SaaS'},
+  {name:'SAP ERP',icon:'ti-database',users:28,sso:'SAML 2.0',status:'Active',type:'On-premises'},
+  {name:'GitHub Enterprise',icon:'ti-brand-github',users:18,sso:'OIDC',status:'Active',type:'SaaS'},
+  {name:'Workday',icon:'ti-briefcase',users:11,sso:'SAML 2.0',status:'Active',type:'SaaS'},
+  {name:'ServiceNow',icon:'ti-ticket',users:8,sso:'SAML 2.0',status:'Active',type:'SaaS'},
+  {name:'Cisco AnyConnect',icon:'ti-wifi',users:89,sso:'RADIUS',status:'Active',type:'On-premises'},
+  {name:'AWS SSO',icon:'ti-brand-aws',users:6,sso:'SAML 2.0',status:'Active',type:'Cloud'},
+  {name:'Adobe Creative Cloud',icon:'ti-brush',users:12,sso:'Azure AD',status:'Active',type:'SaaS'},
+  {name:'Zendesk',icon:'ti-headset',users:6,sso:'SAML 2.0',status:'Active',type:'SaaS'},
+];
+
+const LICENSES_DATA = [
+  {name:'Microsoft 365 E3',sku:'SPE_E3',total:180,used:142,cost:'£28.10',services:['Exchange Online','SharePoint','Teams','OneDrive 1TB','Microsoft 365 Apps']},
+  {name:'Microsoft 365 E5',sku:'SPE_E5',total:30,used:24,cost:'£56.50',services:['Everything in E3','Defender for Endpoint','Entra ID P2','Purview','Teams Phone']},
+  {name:'Teams Essentials',sku:'TEAMS_ESS',total:20,used:5,cost:'£3.30',services:['Teams Meetings','Teams Chat','5GB OneDrive']},
+  {name:'Entra ID P1',sku:'AAD_PREMIUM',total:250,used:248,cost:'£5.00',services:['Conditional Access','SSPR','MFA']},
+  {name:'Entra ID P2',sku:'AAD_PREMIUM_P2',total:30,used:24,cost:'£7.60',services:['Identity Protection','Privileged Identity Management','Access Reviews']},
+  {name:'Defender for Endpoint P2',sku:'WIN_DEF_ATP',total:180,used:155,cost:'£5.00',services:['EDR','Threat Hunting','Vulnerability Management']},
+];
+
+const CA_POLICIES = [
+  {name:'Require MFA for all users',state:'on',users:'All users',apps:'All cloud apps',conditions:'Any location',actions:'Require MFA',ico:'ti-shield-check',color:'#dcfce7',icoColor:'#16a34a'},
+  {name:'Block legacy authentication',state:'on',users:'All users',apps:'All cloud apps',conditions:'Other clients',actions:'Block access',ico:'ti-ban',color:'#fee2e2',icoColor:'#dc2626'},
+  {name:'Require compliant device — Finance',state:'on',users:'Finance-Team',apps:'SAP ERP, SharePoint',conditions:'Any location',actions:'Require compliant device',ico:'ti-device-laptop',color:'#dde3f2',icoColor:'#2563eb'},
+  {name:'Block risky sign-ins (High risk)',state:'on',users:'All users',apps:'All cloud apps',conditions:'High sign-in risk',actions:'Block access',ico:'ti-alert-triangle',color:'#fef9c3',icoColor:'#d97706'},
+  {name:'Require MFA for admin roles',state:'on',users:'IT-Admins, Global Admins',apps:'All cloud apps',conditions:'Any location',actions:'Require MFA, compliant device',ico:'ti-key',color:'#ede9fe',icoColor:'#7c3aed'},
+  {name:'Allow SSPR from any location',state:'on',users:'All users',apps:'Azure AD SSPR',conditions:'Any',actions:'Allow with terms of use',ico:'ti-refresh',color:'#e0f2fe',icoColor:'#0284c7'},
+  {name:'VPN — require corp network or MFA',state:'off',users:'VPN-Users',apps:'Cisco AnyConnect',conditions:'Outside corp IP range',actions:'Require MFA',ico:'ti-wifi',color:'#f3f4f6',icoColor:'#6b7280'},
+];
+
+const SIGNIN_LOGS = [
+  {user:'m.patel',app:'Microsoft 365',ip:'10.1.4.22',loc:'London, UK',device:'DESKTOP-MP044',result:'Failed',risk:'High',mfa:'Prompted — failed',time:'5h 12m ago'},
+  {user:'m.patel',app:'Microsoft 365',ip:'10.1.4.22',loc:'London, UK',device:'DESKTOP-MP044',result:'Failed',risk:'High',mfa:'Prompted — failed',time:'5h 14m ago'},
+  {user:'m.patel',app:'Microsoft 365',ip:'10.1.4.22',loc:'London, UK',device:'DESKTOP-MP044',result:'Failed',risk:'High',mfa:'Prompted — failed',time:'5h 16m ago'},
+  {user:'t.nair',app:'SharePoint Online',ip:'10.1.5.44',loc:'London, UK',device:'LAPTOP-TN088',result:'Success',risk:'None',mfa:'Not required',time:'3h 22m ago'},
+  {user:'a.singh',app:'GitHub Enterprise',ip:'10.1.6.101',loc:'London, UK',device:'PREC-AS7560',result:'Success',risk:'Medium',mfa:'Completed',time:'45m ago'},
+  {user:'r.kumar',app:'ServiceNow',ip:'10.1.1.50',loc:'London, UK',device:'LAPTOP-RK014',result:'Success',risk:'None',mfa:'Completed',time:'12m ago'},
+  {user:'p.mehta',app:'Microsoft 365',ip:'10.1.4.10',loc:'London, UK',device:'DESKTOP-PM012',result:'Success',risk:'None',mfa:'Completed',time:'2m ago'},
+  {user:'a.das',app:'Microsoft 365',ip:'10.1.1.52',loc:'London, UK',device:'LAPTOP-AD015',result:'Success',risk:'None',mfa:'Completed',time:'8m ago'},
+  {user:'ext.consultant',app:'SharePoint Online',ip:'82.44.122.5',loc:'External',device:'Personal',result:'Success',risk:'None',mfa:'Completed',time:'1 week ago'},
+  {user:'s.rao',app:'Microsoft 365',ip:'10.1.1.48',loc:'London, UK',device:'LAPTOP-SR007',result:'Success',risk:'None',mfa:'Completed',time:'5m ago'},
+];
+
+const RISK_EVENTS = [
+  {user:'m.patel',type:'Account locked — repeated failed sign-ins',risk:'High',status:'Active',detail:'5 consecutive failed sign-in attempts from same IP. Account locked by policy. Linked to INC2044.',time:'5h ago',ico:'ti-lock',bg:'#fee2e2',fg:'#dc2626'},
+  {user:'t.nair',type:'MFA not registered — policy exposure',risk:'High',status:'Active',detail:'User has not enrolled MFA. Conditional Access policy gap — account is accessible without MFA. Linked to INC2042.',time:'Ongoing',ico:'ti-shield-x',bg:'#fee2e2',fg:'#dc2626'},
+  {user:'a.singh',type:'Atypical travel / unfamiliar sign-in',risk:'Medium',status:'Active',detail:'Sign-in detected from IP range not previously seen for this user. Device: PREC-AS7560. Investigate BSOD context.',time:'45m ago',ico:'ti-map-pin',bg:'#fef9c3',fg:'#d97706'},
+  {user:'ext.consultant',type:'Guest account — access review overdue',risk:'Low',status:'Dismissed',detail:'External contractor account not reviewed in 90 days. Contract expires Dec 2024.',time:'30 days',ico:'ti-user-share',bg:'#dde3f2',fg:'#2563eb'},
+];
+
+const ITSM_TICKETS = [
+  {id:'INC2050',title:'SAP ERP completely unavailable — Payroll run in 2 hours',pri:'Critical',status:'Open',cat:'Software',user:'Finance Dept',age:'4m',adAction:'Check SAP service account: svc-sap'},
+  {id:'INC2049',title:'Email server down — 30 sales users cannot send/receive',pri:'Critical',status:'Open',cat:'Email',user:'r.verma',age:'9m',adAction:'Verify svc-exchange service account status'},
+  {id:'INC2048',title:'VPN authentication failure — 15 remote employees',pri:'Critical',status:'In Progress',cat:'Network',user:'Multiple',age:'23m',adAction:'Check RADIUS service account — NPS on DC'},
+  {id:'INC2047',title:'Dell XPS 13 keyboard/trackpad unresponsive after Win11 update',pri:'High',status:'Open',cat:'Hardware',user:'p.mehta',age:'1h',adAction:'No AD action required — hardware fault'},
+  {id:'INC2046',title:'Outlook 2019 crashing — 3 users error 0xC0000005',pri:'High',status:'In Progress',cat:'Software',user:'Multiple',age:'3h',adAction:'No AD action required — Defender exclusion'},
+  {id:'INC2045',title:'Wi-Fi drops in Conference Room B every 20-30 min',pri:'Medium',status:'Open',cat:'Network',user:'Facilities',age:'4h',adAction:'No AD action required — network infrastructure'},
+  {id:'INC2044',title:'Account lockout — M. Patel locked after 5 failed attempts',pri:'Low',status:'Resolved',cat:'Access',user:'m.patel',age:'5h',adAction:'DONE: Account unlocked, password reset, identity verified'},
+  {id:'INC2043',title:'HP LaserJet Pro M404dn offline — Finance cannot print',pri:'Medium',status:'In Progress',cat:'Printing',user:'Finance',age:'6h',adAction:'No AD action required'},
+  {id:'INC2042',title:'SharePoint Access Denied — HR-Documents, T. Nair',pri:'Medium',status:'Open',cat:'Access',user:'t.nair',age:'7h',adAction:'ADD t.nair to SharePoint-HR-R security group. Verify MFA enrollment.'},
+  {id:'INC2041',title:'BSOD DRIVER_IRQL — senior developer 3x per day',pri:'High',status:'Open',cat:'Hardware',user:'a.singh',age:'8h',adAction:'Review device compliance in Intune for PREC-AS7560'},
+];
+
+const AUDIT_EVENTS = [
+  {action:'Reset user password',target:'m.patel@corp.onmicrosoft.com',actor:'admin@corp.onmicrosoft.com',category:'UserManagement',result:'Success',time:'35 min ago',ico:'ti-key',bg:'#dde3f2',fg:'#2563eb'},
+  {action:'Unlock user account',target:'m.patel@corp.onmicrosoft.com',actor:'admin@corp.onmicrosoft.com',category:'UserManagement',result:'Success',time:'35 min ago',ico:'ti-lock-open',bg:'#dcfce7',fg:'#16a34a'},
+  {action:'Add member to group',target:'r.kumar added to AD-Readers',actor:'admin@corp.onmicrosoft.com',category:'GroupManagement',result:'Success',time:'Yesterday',ico:'ti-users',bg:'#ede9fe',fg:'#7c3aed'},
+  {action:'Create user',target:'a.das@corp.onmicrosoft.com',actor:'admin@corp.onmicrosoft.com',category:'UserManagement',result:'Success',time:'3 days ago',ico:'ti-user-plus',bg:'#dcfce7',fg:'#16a34a'},
+  {action:'Disable user account',target:'j.porter@corp.onmicrosoft.com',actor:'admin@corp.onmicrosoft.com',category:'UserManagement',result:'Success',time:'4 days ago',ico:'ti-user-off',bg:'#fee2e2',fg:'#dc2626'},
+  {action:'Assign license',target:'a.das — Microsoft 365 E3',actor:'admin@corp.onmicrosoft.com',category:'LicenseManagement',result:'Success',time:'3 days ago',ico:'ti-certificate',bg:'#fef9c3',fg:'#d97706'},
+  {action:'Update Conditional Access policy',target:'Require MFA for all users',actor:'admin@corp.onmicrosoft.com',category:'Policy',result:'Success',time:'1 week ago',ico:'ti-shield',bg:'#ede9fe',fg:'#7c3aed'},
+];
+
+/* ══ STATE ══ */
+let curView = 'overview', curUser = null, curDPTab = 'overview';
+let userSort = {col:'name', asc:true}, curPage = 1;
+const PAGE = 10;
+let filterQuery = '', filterStatus = '', filterType = '', filterDept = '';
+let selectedUsers = new Set();
+let auditLog = [...AUDIT_EVENTS];
+
+/* ══ INIT ══ */
+window.addEventListener('DOMContentLoaded', () => {
+  renderOverview();
+  loadSyncState();
+  setInterval(updateSyncTime, 60000);
+});
+
+/* ══ NAVIGATION ══ */
+function nav(v, el) {
+  document.querySelectorAll('.view').forEach(x => x.classList.remove('show'));
+  document.getElementById('v-' + v)?.classList.add('show');
+  curView = v;
+  document.querySelectorAll('.nav-link').forEach(n => n.classList.remove('active'));
+  if (el) el.classList.add('active');
+  closeDP();
+  const renders = {
+    overview: renderOverview, users: renderUsers, groups: renderGroups,
+    devices: renderDevices, apps: renderApps, licenses: renderLicenses,
+    'signin-logs': renderSigninLogs, 'audit-logs': renderAuditLogs,
+    'identity-protection': renderIdentityProtection,
+    'conditional-access': renderConditionalAccess,
+    mfa: renderMFA, sspr: renderSSPR
+  };
+  if (renders[v]) renders[v]();
+}
+function toggleNav() { document.getElementById('nav').classList.toggle('collapsed'); }
+
+/* ══ TOAST ══ */
+function toast(msg, type = 'info', ms = 4000) {
+  const icons = { success: 'ti-check-circle', error: 'ti-x-circle', info: 'ti-info-circle', warning: 'ti-alert-triangle' };
+  const rack = document.getElementById('toast-rack');
+  const t = document.createElement('div');
+  t.className = 'toast ' + type;
+  t.innerHTML = `<i class="ti ${icons[type]}"></i><span>${msg}</span><button class="t-close" onclick="this.parentElement.remove()">✕</button>`;
+  rack.appendChild(t);
+  setTimeout(() => { t.style.opacity = '0'; t.style.transition = 'opacity .3s'; setTimeout(() => t.remove(), 320); }, ms);
+}
+
+/* ══ OVERVIEW ══ */
+function renderOverview() {
+  const active = USERS.filter(u => u.status === 'active').length;
+  const locked = USERS.filter(u => u.status === 'locked').length;
+  const noMFA = USERS.filter(u => !u.mfa && u.status === 'active' && u.type !== 'service').length;
+  const highRisk = RISK_EVENTS.filter(r => r.risk === 'High' && r.status === 'Active').length;
+  const accessTickets = ITSM_TICKETS.filter(t => t.cat === 'Access' && t.status !== 'Resolved').length;
+  const disabled = USERS.filter(u => u.status === 'disabled').length;
+
+  const kpi = document.getElementById('ov-kpi');
+  if (kpi) kpi.innerHTML = `
+    <div class="kpi-tile blue" onclick="nav('users',document.querySelector('[data-view=users]'))">
+      <div class="kpi-top"><div class="kpi-icon" style="background:#dde3f2"><i class="ti ti-users" style="color:#2563eb"></i></div><span class="kpi-trend neu">+2 this week</span></div>
+      <div class="kpi-val">${USERS.length}</div><div class="kpi-lbl">Total identities</div>
+    </div>
+    <div class="kpi-tile green" onclick="nav('users',document.querySelector('[data-view=users]'))">
+      <div class="kpi-top"><div class="kpi-icon" style="background:#dcfce7"><i class="ti ti-user-check" style="color:#16a34a"></i></div><span class="kpi-trend up">↑</span></div>
+      <div class="kpi-val">${active}</div><div class="kpi-lbl">Active accounts</div>
+    </div>
+    <div class="kpi-tile red" onclick="nav('identity-protection',document.querySelector('[data-view=identity-protection]'))">
+      <div class="kpi-top"><div class="kpi-icon" style="background:#fee2e2"><i class="ti ti-shield-x" style="color:#dc2626"></i></div><span class="kpi-trend dn">${highRisk} high</span></div>
+      <div class="kpi-val">${RISK_EVENTS.filter(r=>r.status==='Active').length}</div><div class="kpi-lbl">Active risks</div>
+    </div>
+    <div class="kpi-tile orange" onclick="nav('mfa',document.querySelector('[data-view=mfa]'))">
+      <div class="kpi-top"><div class="kpi-icon" style="background:#fef3c7"><i class="ti ti-key" style="color:#d97706"></i></div><span class="kpi-trend dn">↑</span></div>
+      <div class="kpi-val">${noMFA}</div><div class="kpi-lbl">No MFA registered</div>
+    </div>
+    <div class="kpi-tile red" onclick="nav('users',document.querySelector('[data-view=users]'))">
+      <div class="kpi-top"><div class="kpi-icon" style="background:#fee2e2"><i class="ti ti-lock" style="color:#dc2626"></i></div></div>
+      <div class="kpi-val">${locked}</div><div class="kpi-lbl">Locked accounts</div>
+    </div>
+    <div class="kpi-tile teal" onclick="openSync()">
+      <div class="kpi-top"><div class="kpi-icon" style="background:#e0f2fe"><i class="ti ti-ticket" style="color:#0284c7"></i></div><span class="kpi-trend dn">${accessTickets} access</span></div>
+      <div class="kpi-val">${ITSM_TICKETS.filter(t=>t.status!=='Resolved').length}</div><div class="kpi-lbl">Open ITSM tickets</div>
+    </div>
+    <div class="kpi-tile purple" onclick="nav('conditional-access',document.querySelector('[data-view=conditional-access]'))">
+      <div class="kpi-top"><div class="kpi-icon" style="background:#ede9fe"><i class="ti ti-shield-lock" style="color:#7c3aed"></i></div><span class="kpi-trend up">Active</span></div>
+      <div class="kpi-val">${CA_POLICIES.filter(p=>p.state==='on').length}</div><div class="kpi-lbl">CA policies active</div>
+    </div>
+    <div class="kpi-tile" onclick="nav('licenses',document.querySelector('[data-view=licenses]'))">
+      <div class="kpi-top"><div class="kpi-icon" style="background:#f3f4f6"><i class="ti ti-certificate" style="color:#6b7280"></i></div></div>
+      <div class="kpi-val">${LICENSES_DATA.reduce((a,l)=>a+l.used,0)}</div><div class="kpi-lbl">Licenses assigned</div>
+    </div>`;
+
+  const signin = document.getElementById('ov-signin');
+  if (signin) signin.innerHTML = SIGNIN_LOGS.slice(0,5).map(s => `
+    <div class="signin-row">
+      <span class="si-user">${s.user}</span>
+      <span class="si-app" style="font-size:12px">${s.app}</span>
+      <span style="font-size:11px;color:${s.result==='Failed'?'var(--ms-red)':'var(--ms-green)'};font-weight:600;min-width:55px">${s.result}</span>
+      <span style="font-size:11px;color:${s.risk==='High'?'var(--ms-red)':s.risk==='Medium'?'var(--ms-orange)':'var(--ms-gray5)'};min-width:60px">${s.risk} risk</span>
+      <span class="si-time">${s.time}</span>
+    </div>`).join('');
+
+  const risks = document.getElementById('ov-risks');
+  if (risks) risks.innerHTML = RISK_EVENTS.slice(0,3).map(r => `
+    <div class="risk-card">
+      <div class="risk-icon" style="background:${r.bg}"><i class="ti ${r.ico}" style="color:${r.fg};font-size:17px"></i></div>
+      <div style="flex:1">
+        <div class="risk-title">${r.user} — ${r.type}</div>
+        <div class="risk-detail">${r.detail.slice(0,80)}…</div>
+        <div class="risk-time">${r.time}</div>
+      </div>
+      <div style="flex-shrink:0">${riskBadge(r.risk)}</div>
+    </div>`).join('');
+
+  const tickets = document.getElementById('ov-tickets');
+  if (tickets) tickets.innerHTML = ITSM_TICKETS.filter(t=>t.cat==='Access').map(t => `
+    <div class="dp-ticket-item" onclick="openSync()">
+      <div style="flex-shrink:0;width:28px;height:28px;border-radius:4px;background:${t.pri==='Critical'?'#fee2e2':t.pri==='High'?'#fef9c3':'#dde3f2'};display:flex;align-items:center;justify-content:center"><i class="ti ti-ticket" style="color:${t.pri==='Critical'?'#dc2626':t.pri==='High'?'#d97706':'#2563eb'};font-size:13px"></i></div>
+      <div><div class="dp-t-id">${t.id}</div><div class="dp-t-title">${t.title}</div>
+      <div class="dp-t-meta">${priTag(t.pri)} · ${statusTag(t.status)} · <span style="font-family:var(--mono);font-size:10px">${t.adAction.slice(0,50)}</span></div></div>
+    </div>`).join('');
+
+  const mfaDiv = document.getElementById('ov-mfa');
+  const mfaYes = USERS.filter(u=>u.mfa&&u.type!=='service').length;
+  const mfaNo = USERS.filter(u=>!u.mfa&&u.type!=='service').length;
+  const mfaTotal = mfaYes+mfaNo;
+  const pct = Math.round((mfaYes/mfaTotal)*100);
+  if (mfaDiv) mfaDiv.innerHTML = `
+    <div style="text-align:center;margin-bottom:16px">
+      <div style="font-size:36px;font-weight:700;color:${pct>=90?'var(--ms-green)':pct>=70?'var(--ms-orange)':'var(--ms-red)'}">${pct}%</div>
+      <div style="font-size:13px;color:var(--ms-gray5);margin-top:4px">MFA registration rate</div>
+    </div>
+    <div class="lic-bar"><div class="lic-fill" style="width:${pct}%;background:${pct>=90?'var(--ms-green)':pct>=70?'var(--ms-orange)':'var(--ms-red)'}"></div></div>
+    <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--ms-gray5);margin-top:6px">
+      <span>✓ ${mfaYes} registered</span><span style="color:var(--ms-red)">✗ ${mfaNo} not registered</span>
+    </div>
+    ${mfaNo>0?`<div class="callout warn" style="margin-top:12px"><i class="ti ti-alert-triangle"></i><div><strong>${mfaNo} user${mfaNo>1?'s':''} without MFA:</strong> ${USERS.filter(u=>!u.mfa&&u.type!=='service').map(u=>`<span style="color:var(--ms-blue);cursor:pointer" onclick="openUser('${u.id}')">${u.name}</span>`).join(', ')}</div></div>`:''}`;
+}
+
+/* ══ BADGE HELPERS ══ */
+function statusBadge(u){
+  if(u.status==='locked') return '<span class="ms-badge b-locked"><div class="ms-dot dot-red"></div>Locked</span>';
+  if(u.status==='disabled') return '<span class="ms-badge b-disabled"><div class="ms-dot dot-gray"></div>Disabled</span>';
+  if(u.status==='expired') return '<span class="ms-badge b-expired"><div class="ms-dot dot-orange"></div>Pwd Expired</span>';
+  if(u.status==='active') return '<span class="ms-badge b-active"><div class="ms-dot dot-green"></div>Enabled</span>';
+  return '<span class="ms-badge b-disabled">Unknown</span>';
+}
+function typeBadge(u){
+  if(u.type==='guest') return '<span class="ms-badge b-guest">Guest</span>';
+  if(u.type==='service') return '<span class="ms-badge b-svc">Service account</span>';
+  return '<span class="ms-badge b-synced">Member</span>';
+}
+function sourceBadge(src){
+  if(src==='AD synced') return '<span style="font-size:11px;color:var(--ms-gray5)"><i class="ti ti-refresh" style="font-size:12px"></i> AD synced</span>';
+  if(src==='Cloud only') return '<span style="font-size:11px;color:var(--ms-blue)"><i class="ti ti-cloud" style="font-size:12px"></i> Cloud only</span>';
+  return '<span style="font-size:11px;color:var(--ms-gray5)">' + src + '</span>';
+}
+function mfaBadge(u){
+  if(u.type==='service') return '<span style="font-size:11px;color:var(--ms-gray4)">N/A</span>';
+  return u.mfa
+    ? '<span style="color:var(--ms-green);font-size:13px"><i class="ti ti-shield-check"></i></span>'
+    : '<span style="color:var(--ms-red);font-size:13px" title="Not registered — risk!"><i class="ti ti-shield-x"></i></span>';
+}
+function riskBadge(r){
+  const m={High:'<span class="ms-badge b-locked">High</span>',Medium:'<span class="ms-badge b-expired">Medium</span>',Low:'<span class="ms-badge b-synced">Low</span>',None:'<span class="ms-badge b-disabled">None</span>'};
+  return m[r]||m.None;
+}
+function priTag(p){
+  const m={Critical:'stag-crit',High:'stag-high',Medium:'stag-med',Low:'stag-low'};
+  return `<span class="stag ${m[p]||'stag-med'}">${p}</span>`;
+}
+function statusTag(s){
+  const m={'Open':'stag-open','In Progress':'stag-inprog','Resolved':'stag-res','Closed':'stag-res'};
+  return `<span class="stag ${m[s]||'stag-open'}">${s}</span>`;
+}
+function complianceBadge(c){
+  return c?'<span class="ms-badge b-active">Compliant</span>':'<span class="ms-badge b-locked">Non-compliant</span>';
+}
+
+/* ══ USERS VIEW ══ */
+function getFilteredUsers(){
+  let list = [...USERS];
+  if(filterQuery){ const q=filterQuery.toLowerCase(); list=list.filter(u=>u.name.toLowerCase().includes(q)||u.upn.toLowerCase().includes(q)||u.dept.toLowerCase().includes(q)||u.title.toLowerCase().includes(q)); }
+  if(filterStatus==='active') list=list.filter(u=>u.status==='active');
+  else if(filterStatus==='disabled') list=list.filter(u=>u.status==='disabled');
+  else if(filterStatus==='locked') list=list.filter(u=>u.status==='locked');
+  else if(filterStatus==='expired') list=list.filter(u=>u.pwdExpiry==='Expired');
+  else if(filterStatus==='noMFA') list=list.filter(u=>!u.mfa&&u.type!=='service');
+  if(filterType==='member') list=list.filter(u=>u.type==='member');
+  else if(filterType==='guest') list=list.filter(u=>u.type==='guest');
+  else if(filterType==='service') list=list.filter(u=>u.type==='service');
+  if(filterDept) list=list.filter(u=>u.dept===filterDept);
+  list.sort((a,b)=>{
+    let va=a[userSort.col]||'', vb=b[userSort.col]||'';
+    if(typeof va==='string') va=va.toLowerCase();
+    if(typeof vb==='string') vb=vb.toLowerCase();
+    return (va<vb?-1:va>vb?1:0)*(userSort.asc?1:-1);
+  });
+  return list;
+}
+function filterUsers(){
+  filterQuery=document.getElementById('user-search')?.value||'';
+  filterStatus=document.getElementById('f-status')?.value||'';
+  filterType=document.getElementById('f-type')?.value||'';
+  filterDept=document.getElementById('f-dept')?.value||'';
+  curPage=1; renderUserTable();
+}
+function sortUsers(col){ if(userSort.col===col) userSort.asc=!userSort.asc; else{userSort.col=col;userSort.asc=true;} renderUserTable(); }
+function renderUsers(){ renderUserTable(); }
+function renderUserTable(){
+  const list=getFilteredUsers();
+  const start=(curPage-1)*PAGE, page=list.slice(start,start+PAGE);
+  document.getElementById('user-count').textContent=list.length+' user'+(list.length!==1?'s':'');
+  const tbody=document.getElementById('user-tbody'); if(!tbody) return;
+  tbody.innerHTML=page.map(u=>`
+    <tr onclick="openUser('${u.id}')" class="${selectedUsers.has(u.id)?'selected':''}">
+      <td><input type="checkbox" ${selectedUsers.has(u.id)?'checked':''} onclick="event.stopPropagation();toggleSelect('${u.id}',this)"/></td>
+      <td><div class="u-cell">
+        <div class="u-av" style="background:${u.col.bg};color:${u.col.fg}">${initials(u.name)}</div>
+        <div><div class="u-name">${u.name}</div></div>
+      </div></td>
+      <td><span style="font-family:var(--mono);font-size:11px;color:var(--ms-gray5)">${u.upn}</span></td>
+      <td>${statusBadge(u)}</td>
+      <td>${typeBadge(u)}</td>
+      <td style="font-size:12px">${u.dept}${u.title?'<div style="color:var(--ms-gray5);font-size:11px">'+u.title+'</div>':''}</td>
+      <td style="text-align:center">${mfaBadge(u)}</td>
+      <td style="font-size:11px;color:var(--ms-gray5);font-family:var(--mono)">${u.lastSignIn}</td>
+      <td>${sourceBadge(u.source)}</td>
+      <td><div style="display:flex;gap:4px">
+        <button class="ms-btn" style="padding:3px 8px;font-size:11px" onclick="event.stopPropagation();openModal('reset-pwd','${u.id}')"><i class="ti ti-key"></i></button>
+        ${u.status==='locked'?`<button class="ms-btn" style="padding:3px 8px;font-size:11px;color:var(--ms-green)" onclick="event.stopPropagation();unlockUser('${u.id}')"><i class="ti ti-lock-open"></i></button>`:''}
+        ${u.status==='active'?`<button class="ms-btn" style="padding:3px 8px;font-size:11px;color:var(--ms-red)" onclick="event.stopPropagation();disableUser('${u.id}')"><i class="ti ti-user-off"></i></button>`:''}
+        ${u.status==='disabled'?`<button class="ms-btn" style="padding:3px 8px;font-size:11px;color:var(--ms-green)" onclick="event.stopPropagation();enableUser('${u.id}')"><i class="ti ti-user-check"></i></button>`:''}
+      </div></td>
+    </tr>`).join('');
+  document.getElementById('tbl-showing').textContent=`${start+1}–${Math.min(start+PAGE,list.length)} of ${list.length}`;
+  renderPager(list.length);
+  updateCmdBar();
+}
+function renderPager(total){
+  const pages=Math.ceil(total/PAGE), pg=document.getElementById('pager'); if(!pg) return;
+  if(pages<=1){pg.innerHTML='';return;}
+  let html='';
+  if(curPage>1) html+=`<button class="pg-btn" onclick="curPage--;renderUserTable()"><i class="ti ti-chevron-left"></i></button>`;
+  for(let i=Math.max(1,curPage-2);i<=Math.min(pages,curPage+2);i++) html+=`<button class="pg-btn ${i===curPage?'active':''}" onclick="curPage=${i};renderUserTable()">${i}</button>`;
+  if(curPage<pages) html+=`<button class="pg-btn" onclick="curPage++;renderUserTable()"><i class="ti ti-chevron-right"></i></button>`;
+  pg.innerHTML=html;
+}
+function initials(name){ return name.split(' ').map(x=>x[0]).join('').slice(0,2).toUpperCase(); }
+function toggleSelect(id,cb){ if(cb.checked) selectedUsers.add(id); else selectedUsers.delete(id); updateCmdBar(); }
+function selectAll(cb){ getFilteredUsers().slice((curPage-1)*PAGE,(curPage-1)*PAGE+PAGE).forEach(u=>cb.checked?selectedUsers.add(u.id):selectedUsers.delete(u.id)); renderUserTable(); }
+function updateCmdBar(){
+  const n=selectedUsers.size;
+  ['btn-reset-pwd','btn-mfa-force','btn-disable','btn-delete'].forEach(id=>{ const el=document.getElementById(id); if(el) el.disabled=n===0; });
+}
+function bulkAction(type){
+  const ids=[...selectedUsers]; if(!ids.length) return;
+  const msgs={reset:`Reset password for ${ids.length} user(s)?`,mfa:`Require MFA re-registration for ${ids.length} user(s)?`,disable:`Disable ${ids.length} user account(s)?`,delete:`Permanently delete ${ids.length} user(s)?`};
+  openModal('bulk-confirm',null,msgs[type],type,ids);
+}
+function exportUsers(){ toast('Exporting user list to CSV…','info'); setTimeout(()=>toast('Export complete — check your Downloads folder','success'),1600); }
+function refreshUsers(){ toast('User list refreshed from directory','info'); renderUserTable(); }
+
+/* ══ USER DETAIL PANEL ══ */
+function openUser(id){
+  const u=USERS.find(x=>x.id===id); if(!u) return;
+  curUser=u;
+  document.getElementById('dp-title').textContent=u.name;
+  document.getElementById('detail-panel').classList.add('open');
+  renderDP();
+  renderUserTable();
+}
+function closeDP(){ document.getElementById('detail-panel').classList.remove('open'); curUser=null; renderUserTable(); }
+function renderDP(){
+  const u=curUser; if(!u) return;
+  const linkedTickets=ITSM_TICKETS.filter(t=>u.tickets.includes(t.id));
+  const scroll=document.getElementById('dp-scroll');
+  scroll.innerHTML=`
+    <div class="dp-hero">
+      <div class="dp-av-lg" style="background:${u.col.bg};color:${u.col.fg}">${initials(u.name)}</div>
+      <div class="dp-fullname">${u.name}</div>
+      <div class="dp-upn">${u.upn}</div>
+      <div class="dp-title-role">${u.title} · ${u.dept}</div>
+      <div class="dp-badges">${statusBadge(u)}${typeBadge(u)}${u.mfa?'<span class="ms-badge b-active">MFA ✓</span>':'<span class="ms-badge b-locked">No MFA ✗</span>'}${linkedTickets.length?`<span class="ms-badge" style="background:#dde3f2;color:#2563eb;cursor:pointer" onclick="setDPTab('tickets',document.querySelector('.dp-tab:nth-child(4)'))">🎫 ${linkedTickets.length} ticket${linkedTickets.length>1?'s':''}</span>`:''}</div>
+    </div>
+    <div class="dp-tabs" id="dp-tabs">
+      <div class="dp-tab active" onclick="setDPTab('overview',this)">Overview</div>
+      <div class="dp-tab" onclick="setDPTab('groups',this)">Groups</div>
+      <div class="dp-tab" onclick="setDPTab('devices',this)">Devices</div>
+      <div class="dp-tab" onclick="setDPTab('tickets',this)">ITSM</div>
+      <div class="dp-tab" onclick="setDPTab('audit',this)">Audit</div>
+    </div>
+    <div class="dp-body" id="dp-body"></div>`;
+  setDPTab('overview', scroll.querySelector('.dp-tab'));
+  renderDPActions();
+}
+function setDPTab(tab, el){
+  curDPTab=tab;
+  document.querySelectorAll('.dp-tab').forEach(t=>t.classList.remove('active'));
+  if(el) el.classList.add('active');
+  const u=curUser; if(!u) return;
+  const body=document.getElementById('dp-body'); if(!body) return;
+  const linkedTickets=ITSM_TICKETS.filter(t=>u.tickets.includes(t.id));
+  if(tab==='overview') body.innerHTML=`
+    <div class="dp-sec-title">Account Information</div>
+    ${pr('UPN',`<span style="font-family:var(--mono);font-size:11px;word-break:break-all">${u.upn}</span>`)}
+    ${pr('Email',u.email)}${pr('Phone',u.phone)}${pr('Manager',u.manager)}
+    ${pr('Department',u.dept)}${pr('Job title',u.title)}
+    ${pr('Location',u.location)}${pr('Account type',u.type)}
+    ${pr('Source',u.source)}${pr('Created',u.created)}
+    <div class="dp-sec-title" style="margin-top:12px">Sign-in & Security</div>
+    ${pr('Account status',statusBadge(u))}
+    ${pr('MFA status',u.mfa?`<span style="color:var(--ms-green)">✓ Registered — ${u.mfaMethod}</span>`:'<span style="color:var(--ms-red)">✗ Not registered</span>')}
+    ${pr('Last sign-in',u.lastSignIn)}
+    ${pr('Failed sign-ins',u.failedSignins>0?`<span style="color:var(--ms-red);font-weight:600">${u.failedSignins}</span>`:'0')}
+    ${pr('Password expiry',`<span style="color:${u.pwdExpiry==='Expired'?'var(--ms-red)':u.pwdExpiry==='Never'?'var(--ms-gray4)':'var(--ms-gray7)'}">${u.pwdExpiry}</span>`)}
+    ${pr('Risk level',riskBadge(u.risk))}
+    ${pr('Licenses',u.licenses.length?u.licenses.join(', '):'<span style="color:var(--ms-gray4)">None assigned</span>')}
+    ${u.type!=='service'&&!u.mfa?'<div class="callout danger"><i class="ti ti-alert-triangle"></i><div><strong>MFA not registered.</strong> This account is not protected by multi-factor authentication. Use the Require MFA action to force registration.</div></div>':''}
+    ${u.status==='locked'?'<div class="callout danger"><i class="ti ti-lock"></i><div><strong>Account locked.</strong> '+u.failedSignins+' failed sign-in attempts. Verify user identity before unlocking. Check for an associated ITSM ticket.</div></div>':''}`;
+  else if(tab==='groups') body.innerHTML=`
+    <div class="dp-sec-title">Group memberships (${u.groups.length})</div>
+    ${u.groups.length?'<div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:12px">'+u.groups.map(g=>`<span class="grp-chip" onclick="toast('Group: ${g}','info')"><i class="ti ti-users" style="font-size:11px"></i>${g}</span>`).join('')+'</div>':'<p style="font-size:12px;color:var(--ms-gray4);margin-bottom:12px">No group memberships.</p>'}
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      <button class="ms-btn primary" onclick="openModal('add-group','${u.id}')"><i class="ti ti-plus"></i>Add to group</button>
+      <button class="ms-btn danger" onclick="openModal('remove-group','${u.id}')"><i class="ti ti-minus"></i>Remove</button>
+    </div>`;
+  else if(tab==='devices') body.innerHTML=`
+    <div class="dp-sec-title">Registered devices</div>
+    ${u.device&&u.device!=='N/A'?`<div class="risk-card"><div class="risk-icon" style="background:#dde3f2"><i class="ti ti-device-laptop" style="color:#2563eb;font-size:17px"></i></div><div><div class="risk-title">${u.device}</div><div class="risk-detail">${u.os} · ${u.location}</div></div></div>`:'<p style="font-size:12px;color:var(--ms-gray4)">No devices registered.</p>'}`;
+  else if(tab==='tickets') body.innerHTML=`
+    <div class="dp-sec-title">Linked ITSM tickets (${linkedTickets.length})</div>
+    ${linkedTickets.length?linkedTickets.map(t=>`<div class="dp-ticket-item" onclick="openSync()">
+      <div style="width:28px;height:28px;border-radius:4px;background:${t.pri==='Critical'?'#fee2e2':t.pri==='High'?'#fef9c3':'#dde3f2'};display:flex;align-items:center;justify-content:center;flex-shrink:0"><i class="ti ti-ticket" style="font-size:13px;color:${t.pri==='Critical'?'#dc2626':t.pri==='High'?'#d97706':'#2563eb'}"></i></div>
+      <div><div class="dp-t-id">${t.id}</div><div class="dp-t-title">${t.title}</div><div class="dp-t-meta">${priTag(t.pri)} · ${statusTag(t.status)} · ${t.age}</div>
+      ${t.adAction?`<div style="font-size:11px;color:var(--ms-blue);margin-top:3px;font-family:var(--mono)">AD Action: ${t.adAction}</div>`:''}</div>
+    </div>`).join(''):`<p style="font-size:12px;color:var(--ms-gray4)">No linked tickets.</p>`}
+    <button class="ms-btn" style="margin-top:10px" onclick="openSync()"><i class="ti ti-refresh"></i>View all ITSM tickets</button>`;
+  else if(tab==='audit') body.innerHTML=`
+    <div class="dp-sec-title">Recent audit events</div>
+    ${auditLog.filter(a=>a.target.includes(u.upn.split('@')[0])||a.detail?.includes(u.upn.split('@')[0])).slice(0,5).map(a=>`<div class="audit-row">
+      <div class="audit-ico" style="background:${a.bg}"><i class="ti ${a.ico}" style="color:${a.fg}"></i></div>
+      <div style="flex:1"><div class="audit-action">${a.action}</div><div class="audit-detail">${a.target}</div></div>
+      <div class="audit-time">${a.time}</div>
+    </div>`).join('')||'<p style="font-size:12px;color:var(--ms-gray4)">No recent audit events for this user.</p>'}`;
+}
+function pr(lbl, val){ return `<div class="dp-prop-row"><span class="dp-prop-lbl">${lbl}</span><span class="dp-prop-val">${val}</span></div>`; }
+function renderDPActions(){
+  const u=curUser; if(!u) return;
+  document.getElementById('dp-actions').innerHTML=`
+    <button class="ms-btn primary" onclick="openModal('reset-pwd','${u.id}')"><i class="ti ti-key"></i>Reset password</button>
+    ${u.status==='locked'?`<button class="ms-btn" style="color:var(--ms-green)" onclick="unlockUser('${u.id}')"><i class="ti ti-lock-open"></i>Unlock</button>`:''}
+    ${u.status==='active'?`<button class="ms-btn danger" onclick="disableUser('${u.id}')"><i class="ti ti-user-off"></i>Disable</button>`:''}
+    ${u.status==='disabled'?`<button class="ms-btn" style="color:var(--ms-green)" onclick="enableUser('${u.id}')"><i class="ti ti-user-check"></i>Enable</button>`:''}
+    ${!u.mfa&&u.type!=='service'?`<button class="ms-btn" style="color:var(--ms-orange)" onclick="requireMFA('${u.id}')"><i class="ti ti-shield"></i>Require MFA</button>`:''}
+    <button class="ms-btn" onclick="openModal('add-group','${u.id}')"><i class="ti ti-users"></i>Add to group</button>
+    <button class="ms-btn" onclick="openModal('edit-user','${u.id}')"><i class="ti ti-edit"></i>Edit</button>`;
+}
+
+/* ══ USER ACTIONS ══ */
+function unlockUser(id){
+  const u=USERS.find(x=>x.id===id); if(!u) return;
+  u.status='active'; u.locked=false; u.failedSignins=0;
+  addAudit('Unlock user account',u.upn,'ti-lock-open','#dcfce7','#16a34a');
+  syncTicketUpdate(id,'resolved','Account unlocked — identity verified by admin');
+  if(curUser&&curUser.id===id){ renderDP(); renderDPActions(); }
+  renderUserTable(); renderOverview();
+  toast(`${u.name} account unlocked. ITSM ticket updated.`,'success');
+}
+function disableUser(id){
+  const u=USERS.find(x=>x.id===id); if(!u) return;
+  u.status='disabled';
+  addAudit('Disable user account',u.upn,'ti-user-off','#fee2e2','#dc2626');
+  if(curUser&&curUser.id===id){ renderDP(); renderDPActions(); }
+  renderUserTable(); renderOverview();
+  toast(`${u.name} disabled. Remember to revoke M365 sessions.`,'warning');
+}
+function enableUser(id){
+  const u=USERS.find(x=>x.id===id); if(!u) return;
+  u.status='active';
+  addAudit('Enable user account',u.upn,'ti-user-check','#dcfce7','#16a34a');
+  if(curUser&&curUser.id===id){ renderDP(); renderDPActions(); }
+  renderUserTable(); renderOverview();
+  toast(`${u.name} account enabled.`,'success');
+}
+function requireMFA(id){
+  const u=USERS.find(x=>x.id===id); if(!u) return;
+  addAudit('Require MFA re-registration',u.upn,'ti-shield','#ede9fe','#7c3aed');
+  toast(`MFA re-registration required for ${u.name}. Email notification sent.`,'info');
+}
+function addAudit(action, target, ico, bg, fg){
+  auditLog.unshift({action,target,actor:'admin@corp.onmicrosoft.com',category:'UserManagement',result:'Success',time:'Just now',ico,bg,fg});
+}
+function syncTicketUpdate(userId, newStatus, note){
+  const u=USERS.find(x=>x.id===userId); if(!u) return;
+  u.tickets.forEach(tid=>{
+    const t=ITSM_TICKETS.find(x=>x.id===tid);
+    if(t&&t.cat==='Access') t.status=newStatus==='resolved'?'Resolved':t.status;
+  });
+  saveSyncState();
+}
+
+/* ══ GROUPS VIEW ══ */
+function renderGroups(){
+  const tbody=document.getElementById('grp-tbody'); if(!tbody) return;
+  const q=(document.getElementById('grp-search')?.value||'').toLowerCase();
+  const list=GROUPS.filter(g=>!q||g.name.toLowerCase().includes(q)||g.desc.toLowerCase().includes(q));
+  document.getElementById('grp-count').textContent=list.length+' groups';
+  tbody.innerHTML=list.map(g=>`<tr onclick="toast('Group: '+event.currentTarget.querySelector('td:nth-child(2)').textContent,'info')">
+    <td><input type="checkbox"/></td>
+    <td style="font-weight:500">${g.name}</td>
+    <td><span class="ms-badge ${g.type==='Security'?'b-active':g.type==='Distribution'?'b-guest':'b-synced'}">${g.type}</span></td>
+    <td style="font-size:12px;color:var(--ms-gray5)">${g.membership}</td>
+    <td style="font-family:var(--mono);font-size:12px;color:var(--ms-blue)">${g.members}</td>
+    <td style="font-size:11px;color:var(--ms-gray5);font-family:var(--mono)">${g.email||'—'}</td>
+    <td style="font-size:12px;color:var(--ms-gray5);max-width:180px">${g.desc}</td>
+    <td><div style="display:flex;gap:4px">
+      <button class="ms-btn" style="padding:3px 8px;font-size:11px" onclick="event.stopPropagation();openModal('group-members','${g.id}')"><i class="ti ti-users"></i>Members</button>
+      <button class="ms-btn" style="padding:3px 8px;font-size:11px" onclick="event.stopPropagation();toast('Editing group: ${g.name}','info')"><i class="ti ti-edit"></i></button>
+    </div></td>
+  </tr>`).join('');
+}
+function filterGroups(){ renderGroups(); }
+
+/* ══ DEVICES VIEW ══ */
+let deviceTab='all';
+function setDeviceTab(tab, el){ deviceTab=tab; document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active')); el.classList.add('active'); renderDeviceTable(); }
+function renderDevices(){ renderDeviceTable(); }
+function renderDeviceTable(){
+  let list=DEVICES;
+  if(deviceTab==='compliant') list=list.filter(d=>d.compliant);
+  else if(deviceTab==='noncompliant') list=list.filter(d=>!d.compliant);
+  else if(deviceTab==='stale') list=list.filter(d=>d.lastSeen.includes('month')||d.lastSeen.includes('week'));
+  const dc=document.getElementById('device-content'); if(!dc) return;
+  dc.innerHTML=`<div class="ms-table-wrap"><table class="ms-table">
+    <thead><tr><th><input type="checkbox"/></th><th>Device name</th><th>Type</th><th>OS</th><th>User</th><th>Join type</th><th>Compliance</th><th>Managed by</th><th>BitLocker</th><th>Last seen</th><th>Actions</th></tr></thead>
+    <tbody>${list.map(d=>`<tr>
+      <td><input type="checkbox"/></td>
+      <td style="font-family:var(--mono);font-weight:600;color:var(--ms-blue)">${d.name}</td>
+      <td><span class="ms-badge b-synced">${d.type}</span></td>
+      <td style="font-size:12px;color:var(--ms-gray5)">${d.os}</td>
+      <td style="font-family:var(--mono);font-size:12px">${d.user}</td>
+      <td style="font-size:12px;color:var(--ms-gray5)">${d.joined}</td>
+      <td>${complianceBadge(d.compliant)}</td>
+      <td style="font-size:12px;color:var(--ms-gray5)">${d.managed}</td>
+      <td>${d.bitlocker?'<i class="ti ti-shield-check" style="color:var(--ms-green);font-size:15px"></i>':'<i class="ti ti-shield-x" style="color:var(--ms-red);font-size:15px"></i>'}</td>
+      <td style="font-size:11px;color:var(--ms-gray5);font-family:var(--mono)">${d.lastSeen}</td>
+      <td><div style="display:flex;gap:4px">
+        <button class="ms-btn" style="padding:3px 8px;font-size:11px" onclick="toast('Opening Remote Help for ${d.name}','info')"><i class="ti ti-screen-share"></i></button>
+        <button class="ms-btn danger" style="padding:3px 8px;font-size:11px" onclick="toast('Retire/Wipe confirmation needed for ${d.name}','warning')"><i class="ti ti-trash"></i></button>
+      </div></td>
+    </tr>`).join('')}</tbody>
+  </table></div>`;
+}
+
+/* ══ APPS VIEW ══ */
+function renderApps(){
+  const ac=document.getElementById('apps-content'); if(!ac) return;
+  ac.innerHTML=`<div class="three-col">${APPS.map(a=>`
+    <div class="ms-card" style="cursor:pointer;transition:.15s" onmouseover="this.style.borderColor='var(--ms-blue)'" onmouseout="this.style.borderColor=''" onclick="toast('Opening ${a.name} app settings','info')">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+        <div style="width:40px;height:40px;border-radius:8px;background:var(--ms-blue-light);display:flex;align-items:center;justify-content:center;font-size:20px"><i class="ti ${a.icon}" style="color:var(--ms-blue)"></i></div>
+        <div><div style="font-weight:600;font-size:14px">${a.name}</div><div style="font-size:11px;color:var(--ms-gray5)">${a.type}</div></div>
+      </div>
+      <div style="font-size:12px;color:var(--ms-gray5);margin-bottom:8px">SSO: <strong>${a.sso}</strong></div>
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <span class="ms-badge b-active">Active</span>
+        <span style="font-size:12px;color:var(--ms-gray5)">${a.users} users</span>
+      </div>
+    </div>`).join('')}</div>`;
+}
+
+/* ══ LICENSES VIEW ══ */
+function renderLicenses(){
+  const lc=document.getElementById('licenses-content'); if(!lc) return;
+  lc.innerHTML=`<div style="display:flex;flex-direction:column;gap:12px">${LICENSES_DATA.map(l=>{
+    const pct=Math.round((l.used/l.total)*100);
+    return `<div class="ms-card">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12px">
+        <div><div style="font-size:15px;font-weight:600">${l.name}</div><div style="font-size:11px;color:var(--ms-gray5);font-family:var(--mono)">${l.sku}</div></div>
+        <div style="text-align:right"><div style="font-size:14px;font-weight:600">${l.cost}/user/mo</div><span class="ms-badge b-active">Active subscription</span></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--ms-gray5);margin-bottom:4px"><span>${l.used} assigned of ${l.total} total (${l.total-l.used} available)</span><span style="font-weight:600;color:${pct>=90?'var(--ms-red)':'var(--ms-gray7)'}">${pct}%</span></div>
+      <div class="lic-bar"><div class="lic-fill" style="width:${pct}%;background:${pct>=90?'var(--ms-red)':pct>=75?'var(--ms-orange)':'var(--ms-blue)'}"></div></div>
+      <div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap">${l.services.map(s=>`<span style="font-size:11px;background:var(--ms-blue-light);color:var(--ms-blue);padding:2px 8px;border-radius:10px">${s}</span>`).join('')}</div>
+    </div>`;
+  }).join('')}`;
+}
+
+/* ══ SIGN-IN LOGS ══ */
+function renderSigninLogs(){
+  const sc=document.getElementById('signin-content'); if(!sc) return;
+  sc.innerHTML=`<div class="ms-table-wrap"><table class="ms-table">
+    <thead><tr><th>User</th><th>Application</th><th>IP address</th><th>Location</th><th>Device</th><th>Result</th><th>Risk</th><th>MFA</th><th>Time</th></tr></thead>
+    <tbody>${SIGNIN_LOGS.map(s=>`<tr onclick="toast('Sign-in detail: ${s.user} — ${s.result}','info')">
+      <td style="font-family:var(--mono);font-size:12px;font-weight:500">${s.user}</td>
+      <td style="font-size:12px">${s.app}</td>
+      <td style="font-family:var(--mono);font-size:11px;color:var(--ms-gray5)">${s.ip}</td>
+      <td style="font-size:12px;color:var(--ms-gray5)">${s.loc}</td>
+      <td style="font-size:11px;color:var(--ms-gray5)">${s.device}</td>
+      <td><span class="ms-badge ${s.result==='Success'?'b-active':'b-locked'}">${s.result}</span></td>
+      <td class="${s.risk==='High'?'risk-high':s.risk==='Medium'?'risk-med':'risk-none'}">${s.risk}</td>
+      <td style="font-size:11px;color:var(--ms-gray5)">${s.mfa}</td>
+      <td style="font-size:11px;color:var(--ms-gray5);font-family:var(--mono)">${s.time}</td>
+    </tr>`).join('')}</tbody>
+  </table></div>`;
+}
+
+/* ══ AUDIT LOGS ══ */
+function renderAuditLogs(){
+  const ac=document.getElementById('audit-content'); if(!ac) return;
+  ac.innerHTML=`<div class="ms-card"><div style="display:flex;flex-direction:column;gap:0">${auditLog.map(a=>`
+    <div class="audit-row">
+      <div class="audit-ico" style="background:${a.bg}"><i class="ti ${a.ico}" style="color:${a.fg}"></i></div>
+      <div style="flex:1">
+        <div class="audit-action">${a.action}</div>
+        <div class="audit-detail">${a.target}</div>
+        <div style="font-size:11px;color:var(--ms-gray4);font-family:var(--mono)">Actor: ${a.actor} · ${a.category} · ${a.result}</div>
+      </div>
+      <div class="audit-time">${a.time}</div>
+    </div>`).join('')}</div></div>`;
+}
+
+/* ══ IDENTITY PROTECTION ══ */
+function renderIdentityProtection(){
+  const ic=document.getElementById('idp-content'); if(!ic) return;
+  ic.innerHTML=`
+    <div class="kpi-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:20px">
+      <div class="kpi-tile red"><div class="kpi-top"><div class="kpi-icon" style="background:#fee2e2"><i class="ti ti-alert-triangle" style="color:#dc2626"></i></div></div><div class="kpi-val">${RISK_EVENTS.filter(r=>r.risk==='High'&&r.status==='Active').length}</div><div class="kpi-lbl">High risk detections</div></div>
+      <div class="kpi-tile orange"><div class="kpi-top"><div class="kpi-icon" style="background:#fef9c3"><i class="ti ti-shield-x" style="color:#d97706"></i></div></div><div class="kpi-val">${RISK_EVENTS.filter(r=>r.risk==='Medium'&&r.status==='Active').length}</div><div class="kpi-lbl">Medium risk</div></div>
+      <div class="kpi-tile green"><div class="kpi-top"><div class="kpi-icon" style="background:#dcfce7"><i class="ti ti-check" style="color:#16a34a"></i></div></div><div class="kpi-val">${RISK_EVENTS.filter(r=>r.status==='Dismissed').length}</div><div class="kpi-lbl">Dismissed / resolved</div></div>
+    </div>
+    <div class="ms-card"><div class="ms-card-hdr"><span class="ms-card-title">Risk detections</span><button class="ms-btn" onclick="toast('Exporting risk report…','info')"><i class="ti ti-download"></i>Export</button></div>
+    <div>${RISK_EVENTS.map(r=>`<div class="risk-card">
+      <div class="risk-icon" style="background:${r.bg}"><i class="ti ${r.ico}" style="color:${r.fg};font-size:17px"></i></div>
+      <div style="flex:1">
+        <div class="risk-title">${r.user} — ${r.type}</div>
+        <div class="risk-detail">${r.detail}</div>
+        <div class="risk-time">${r.time}</div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">
+        ${riskBadge(r.risk)}
+        <span class="ms-badge ${r.status==='Active'?'b-locked':'b-disabled'}">${r.status}</span>
+        ${r.status==='Active'?`<button class="ms-btn" style="padding:3px 8px;font-size:11px" onclick="dismissRisk(this,'${r.user}')">Dismiss</button>`:''}
+      </div>
+    </div>`).join('')}</div></div>`;
+}
+function dismissRisk(btn, user){
+  const idx=RISK_EVENTS.findIndex(r=>r.user===user&&r.status==='Active');
+  if(idx>-1){ RISK_EVENTS[idx].status='Dismissed'; btn.closest('.risk-card').remove(); }
+  toast('Risk event dismissed.','info');
+}
+
+/* ══ CONDITIONAL ACCESS ══ */
+function renderConditionalAccess(){
+  const cc=document.getElementById('ca-content'); if(!cc) return;
+  cc.innerHTML=`<div class="cmd-bar" style="margin-bottom:16px">
+    <button class="ms-btn primary" onclick="openModal('new-policy')"><i class="ti ti-plus"></i>New policy</button>
+    <button class="ms-btn" onclick="toast('What-If tool opened','info')"><i class="ti ti-test-pipe"></i>What If</button>
+    <button class="ms-btn" onclick="toast('Insights report generating…','info')"><i class="ti ti-chart-bar"></i>Insights</button>
+  </div>
+  <div>${CA_POLICIES.map(p=>`
+    <div class="ca-policy">
+      <div class="ca-ico" style="background:${p.color}"><i class="ti ${p.ico}" style="color:${p.icoColor}"></i></div>
+      <div style="flex:1">
+        <div class="ca-name">${p.name}</div>
+        <div class="ca-desc">Users: ${p.users} · Apps: ${p.apps} · Action: ${p.actions}</div>
+      </div>
+      <div class="toggle" onclick="toggleCA(this,'${p.name}')">
+        <div class="toggle-sw ${p.state==='on'?'on':'off'}" id="ca-sw-${p.name.replace(/\s+/g,'-')}"></div>
+        <span id="ca-lbl-${p.name.replace(/\s+/g,'-')}">${p.state==='on'?'On':'Off'}</span>
+      </div>
+    </div>`).join('')}</div>`;
+}
+function toggleCA(el, name){
+  const p=CA_POLICIES.find(x=>x.name===name); if(!p) return;
+  p.state=p.state==='on'?'off':'on';
+  const sw=el.querySelector('.toggle-sw');
+  const lbl=el.querySelector('span');
+  if(sw){ sw.classList.toggle('on',p.state==='on'); sw.classList.toggle('off',p.state==='off'); }
+  if(lbl) lbl.textContent=p.state==='on'?'On':'Off';
+  addAudit('Update Conditional Access policy',name,'ti-shield','#ede9fe','#7c3aed');
+  toast(`CA policy "${name}" ${p.state==='on'?'enabled':'disabled'}.`,p.state==='on'?'success':'warning');
+}
+
+/* ══ MFA VIEW ══ */
+function renderMFA(){
+  const mc=document.getElementById('mfa-content'); if(!mc) return;
+  const noMFA=USERS.filter(u=>!u.mfa&&u.type!=='service');
+  const withMFA=USERS.filter(u=>u.mfa&&u.type!=='service');
+  const pct=Math.round((withMFA.length/(withMFA.length+noMFA.length))*100);
+  mc.innerHTML=`
+    <div class="two-col" style="margin-bottom:20px">
+      <div class="ms-card">
+        <div class="ms-card-title" style="margin-bottom:14px">Registration status</div>
+        <div style="text-align:center;margin-bottom:16px"><div style="font-size:44px;font-weight:700;color:${pct>=90?'var(--ms-green)':pct>=70?'var(--ms-orange)':'var(--ms-red)'}">${pct}%</div><div style="font-size:13px;color:var(--ms-gray5)">users registered for MFA</div></div>
+        <div class="lic-bar"><div class="lic-fill" style="width:${pct}%;background:${pct>=90?'var(--ms-green)':pct>=70?'var(--ms-orange)':'var(--ms-red)'}"></div></div>
+        <div style="display:flex;justify-content:space-between;font-size:12px;margin-top:8px"><span style="color:var(--ms-green)">✓ ${withMFA.length} registered</span><span style="color:var(--ms-red)">✗ ${noMFA.length} not registered</span></div>
+      </div>
+      <div class="ms-card">
+        <div class="ms-card-title" style="margin-bottom:14px">Method breakdown</div>
+        ${[{m:'Authenticator app',n:USERS.filter(u=>u.mfaMethod==='Authenticator app'||u.mfaMethod==='Authenticator app + FIDO2').length},{m:'SMS',n:USERS.filter(u=>u.mfaMethod==='SMS').length},{m:'FIDO2 key',n:USERS.filter(u=>u.mfaMethod?.includes('FIDO2')).length},{m:'Not registered',n:noMFA.length}].map(x=>`
+          <div class="bcv-row" style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+            <span style="font-size:12px;color:var(--ms-gray6);min-width:140px">${x.m}</span>
+            <div style="flex:1;height:8px;border-radius:4px;background:var(--ms-gray2);overflow:hidden"><div style="height:100%;border-radius:4px;background:${x.m==='Not registered'?'var(--ms-red)':'var(--ms-blue)'};width:${Math.round((x.n/(USERS.length))*100)*3}px;max-width:100%"></div></div>
+            <span style="font-size:12px;font-weight:600;min-width:20px">${x.n}</span>
+          </div>`).join('')}
+      </div>
+    </div>
+    ${noMFA.length?`<div class="callout danger"><i class="ti ti-alert-triangle"></i><div><strong>${noMFA.length} user${noMFA.length>1?'s':''} without MFA</strong> — these accounts are at high risk if Conditional Access does not block access.</div></div>
+    <div class="ms-table-wrap"><table class="ms-table">
+      <thead><tr><th>Display name</th><th>UPN</th><th>Department</th><th>Last sign-in</th><th>Risk</th><th>Actions</th></tr></thead>
+      <tbody>${noMFA.map(u=>`<tr onclick="openUser('${u.id}')">
+        <td><div class="u-cell"><div class="u-av" style="background:${u.col.bg};color:${u.col.fg}">${initials(u.name)}</div><div class="u-name">${u.name}</div></div></td>
+        <td style="font-family:var(--mono);font-size:11px;color:var(--ms-gray5)">${u.upn}</td>
+        <td style="font-size:12px">${u.dept}</td>
+        <td style="font-size:11px;color:var(--ms-gray5);font-family:var(--mono)">${u.lastSignIn}</td>
+        <td>${riskBadge(u.risk)}</td>
+        <td><button class="ms-btn primary" style="padding:4px 10px;font-size:12px" onclick="event.stopPropagation();requireMFA('${u.id}');this.textContent='Sent!'"><i class="ti ti-shield"></i>Require registration</button></td>
+      </tr>`).join('')}</tbody>
+    </table></div>`:'<div class="callout success"><i class="ti ti-check"></i><div>All eligible users are registered for MFA. Great security posture!</div></div>'}`;
+}
+
+/* ══ SSPR VIEW ══ */
+function renderSSPR(){
+  const sc=document.getElementById('sspr-content'); if(!sc) return;
+  sc.innerHTML=`
+    <div class="two-col">
+      <div class="ms-card">
+        <div class="ms-card-title" style="margin-bottom:14px">SSPR configuration</div>
+        ${[['SSPR enabled','All users'],['Number of methods required','2'],['Authentication methods','Mobile app, Email, Mobile phone'],['Registration','Required at sign-in'],['Reset policy','User must register before reset'],['Notifications','Admin and user notified on reset']].map(([k,v])=>`<div class="dp-prop-row"><span class="dp-prop-lbl">${k}</span><span class="dp-prop-val">${v}</span></div>`).join('')}
+      </div>
+      <div class="ms-card">
+        <div class="ms-card-title" style="margin-bottom:14px">Last 30 days activity</div>
+        ${[['Total resets',12],['Successful resets',11],['Failed resets',1],['Locked-out resets',3],['Admin resets',4],['User self-service resets',8]].map(([k,v])=>`<div class="dp-prop-row"><span class="dp-prop-lbl">${k}</span><span class="dp-prop-val" style="font-family:var(--mono);font-weight:600">${v}</span></div>`).join('')}
+        <div style="margin-top:12px"><button class="ms-btn primary" onclick="toast('Full SSPR report downloading…','info')"><i class="ti ti-download"></i>Download full report</button></div>
+      </div>
+    </div>`;
+}
+
+/* ══ MODAL ══ */
+function openModal(type, id, confirm, action, ids){
+  const u=USERS.find(x=>x.id===id)||null;
+  const g=GROUPS.find(x=>x.id===id)||null;
+  const titles={'reset-pwd':'Reset password','new-user':'Create new user','invite-guest':'Invite external user','add-group':'Add to group','remove-group':'Remove from group','edit-user':'Edit user properties','new-group':'Create new group','group-members':'Group members','new-policy':'Create Conditional Access policy','bulk-confirm':confirm||'Confirm action'};
+  const subs={'reset-pwd':u?`Resetting password for ${u.upn}`:'','new-user':'Create a new user account in your directory.','invite-guest':'Send an invitation to an external user.','bulk-confirm':'This action will apply to the selected users.'};
+  document.getElementById('modal-hdr').innerHTML=`<div><div class="modal-title">${titles[type]||type}</div>${subs[type]?`<div class="modal-sub">${subs[type]}</div>`:''}</div><button class="modal-close" onclick="closeModal()"><i class="ti ti-x"></i></button>`;
+  const mb=document.getElementById('modal-body'); const mf=document.getElementById('modal-ftr');
+  if(type==='reset-pwd') {
+    mb.innerHTML=`<div class="callout warn"><i class="ti ti-alert-triangle"></i><div><strong>Security check:</strong> Verify the identity of ${u?.name||'this user'} using Employee ID + one additional factor before resetting.</div></div>
+      <div class="fgrp"><label class="flbl">Verification method used</label><select class="fsel" style="width:100%"><option>Employee ID + Manager name</option><option>Employee ID + Payroll last 4</option><option>Employee ID + 2FA code</option></select></div>
+      <div class="fgrp"><label class="flbl">Auto-generate password</label>
+        <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><input type="radio" name="pwd-type" value="auto" checked id="r-auto"/><label for="r-auto" style="font-size:13px">Auto-generate (recommended)</label></div>
+        <div style="display:flex;gap:8px;align-items:center"><input type="radio" name="pwd-type" value="custom" id="r-custom"/><label for="r-custom" style="font-size:13px">Let me create the password</label></div>
+      </div>
+      <div id="custom-pwd-wrap" style="display:none" class="fgrp"><label class="flbl">New temporary password</label><input class="finput" type="password" id="m-pwd" placeholder="Min 8 chars, upper+lower+number+symbol…"/></div>
+      <label class="checkbox-row"><input type="checkbox" checked/> Require user to change password on next sign-in</label>
+      <label class="checkbox-row"><input type="checkbox"/> Send email with temporary password to user</label>
+      <div class="fb" id="modal-fb"></div>`;
+    mf.innerHTML=`<button class="ms-btn" onclick="closeModal()">Cancel</button><button class="ms-btn primary" onclick="submitPwdReset('${id}')"><i class="ti ti-key"></i>Reset password</button>`;
+    document.querySelectorAll('input[name=pwd-type]').forEach(r=>r.addEventListener('change',function(){ document.getElementById('custom-pwd-wrap').style.display=this.value==='custom'?'block':'none'; }));
+  } else if(type==='new-user') {
+    mb.innerHTML=`<div class="callout info"><i class="ti ti-info-circle"></i><div>Requires written manager and HR approval. The account will be created in the selected organisational unit.</div></div>
+      <div class="frow2"><div class="fgrp"><label class="flbl">First name *</label><input class="finput" placeholder="First name…"/></div><div class="fgrp"><label class="flbl">Last name *</label><input class="finput" placeholder="Last name…"/></div></div>
+      <div class="fgrp"><label class="flbl">User name (UPN) *</label><div style="display:flex;align-items:center;gap:0"><input class="finput" style="border-radius:2px 0 0 2px;flex:1" placeholder="f.lastname"/><span style="padding:7px 10px;border:1px solid var(--ms-gray4);border-left:none;border-radius:0 2px 2px 0;font-size:12px;color:var(--ms-gray5);background:var(--ms-gray);white-space:nowrap">@corp.onmicrosoft.com</span></div></div>
+      <div class="frow2"><div class="fgrp"><label class="flbl">Department</label><select class="fsel" style="width:100%"><option>Finance</option><option>HR</option><option>Sales</option><option>Legal</option><option>IT</option><option>Engineering</option></select></div><div class="fgrp"><label class="flbl">Job title</label><input class="finput" placeholder="Job title…"/></div></div>
+      <div class="fgrp"><label class="flbl">Usage location</label><select class="fsel" style="width:100%"><option>United Kingdom</option><option>United States</option><option>India</option><option>Australia</option></select></div>
+      <div class="fgrp"><label class="flbl">Licenses</label><div>${LICENSES_DATA.filter(l=>l.total-l.used>0).map(l=>`<label class="checkbox-row"><input type="checkbox" ${l.name.includes('E3')?'checked':''}/>${l.name} <span style="font-size:11px;color:var(--ms-gray5)">(${l.total-l.used} available)</span></label>`).join('')}</div></div>`;
+    mf.innerHTML=`<button class="ms-btn" onclick="closeModal()">Cancel</button><button class="ms-btn" onclick="openModal('new-user-step2')">Next</button><button class="ms-btn primary" onclick="submitNewUser()"><i class="ti ti-user-plus"></i>Create</button>`;
+  } else if(type==='invite-guest') {
+    mb.innerHTML=`<div class="fgrp"><label class="flbl">Email address *</label><input class="finput" type="email" placeholder="user@externaldomain.com"/></div>
+      <div class="fgrp"><label class="flbl">Display name</label><input class="finput" placeholder="Full name…"/></div>
+      <div class="fgrp"><label class="flbl">Invitation message</label><textarea class="ftarea" placeholder="Optional message to include in the invitation email…"></textarea></div>
+      <div class="fgrp"><label class="flbl">Groups to add after acceptance</label><input class="finput" placeholder="e.g. Contractors, SharePoint-Project-R…"/></div>
+      <label class="checkbox-row"><input type="checkbox" checked/> Send invitation email</label>`;
+    mf.innerHTML=`<button class="ms-btn" onclick="closeModal()">Cancel</button><button class="ms-btn primary" onclick="closeModal();toast('Invitation sent to external user.','success')"><i class="ti ti-send"></i>Send invitation</button>`;
+  } else if(type==='add-group') {
+    mb.innerHTML=`<div class="fgrp"><label class="flbl">Select groups to add ${u?.name||'this user'} to</label><div style="max-height:260px;overflow-y:auto;border:1px solid var(--ms-gray3);border-radius:2px;padding:4px">${GROUPS.filter(grp=>!u?.groups.includes(grp.name)).map(grp=>`<label class="checkbox-row" style="padding:7px 10px"><input type="checkbox" data-grp="${grp.name}"/><div><div style="font-weight:500">${grp.name}</div><div style="font-size:11px;color:var(--ms-gray5)">${grp.desc}</div></div></label>`).join('')}</div></div>
+      <div class="fgrp"><label class="flbl">Justification</label><textarea class="ftarea" style="min-height:60px" placeholder="Why does this user need access? Reference ticket number if applicable…"></textarea></div>`;
+    mf.innerHTML=`<button class="ms-btn" onclick="closeModal()">Cancel</button><button class="ms-btn primary" onclick="submitAddGroup('${id}')"><i class="ti ti-check"></i>Add to groups</button>`;
+  } else if(type==='edit-user') {
+    mb.innerHTML=`<div class="frow2"><div class="fgrp"><label class="flbl">Display name</label><input class="finput" value="${u?.name||''}"/></div><div class="fgrp"><label class="flbl">Job title</label><input class="finput" value="${u?.title||''}"/></div></div>
+      <div class="frow2"><div class="fgrp"><label class="flbl">Department</label><input class="finput" value="${u?.dept||''}"/></div><div class="fgrp"><label class="flbl">Phone</label><input class="finput" value="${u?.phone||''}"/></div></div>
+      <div class="fgrp"><label class="flbl">Manager</label><input class="finput" value="${u?.manager||''}"/></div>
+      <div class="fgrp"><label class="flbl">Usage location</label><select class="fsel" style="width:100%"><option>United Kingdom</option><option>United States</option></select></div>`;
+    mf.innerHTML=`<button class="ms-btn" onclick="closeModal()">Cancel</button><button class="ms-btn primary" onclick="closeModal();toast('User properties saved.','success')"><i class="ti ti-device-floppy"></i>Save</button>`;
+  } else if(type==='new-group') {
+    mb.innerHTML=`<div class="fgrp"><label class="flbl">Group name *</label><input class="finput" placeholder="e.g. Finance-Reporting-RO"/></div>
+      <div class="frow2"><div class="fgrp"><label class="flbl">Group type</label><select class="fsel" style="width:100%"><option>Security</option><option>Microsoft 365</option><option>Distribution</option></select></div><div class="fgrp"><label class="flbl">Membership type</label><select class="fsel" style="width:100%"><option>Assigned</option><option>Dynamic User</option></select></div></div>
+      <div class="fgrp"><label class="flbl">Description</label><input class="finput" placeholder="What is this group used for?"/></div>
+      <div class="fgrp"><label class="flbl">Group email</label><div style="display:flex;align-items:center;gap:0"><input class="finput" style="border-radius:2px 0 0 2px;flex:1" placeholder="group-name"/><span style="padding:7px 10px;border:1px solid var(--ms-gray4);border-left:none;font-size:12px;color:var(--ms-gray5);background:var(--ms-gray)">@corp.onmicrosoft.com</span></div></div>`;
+    mf.innerHTML=`<button class="ms-btn" onclick="closeModal()">Cancel</button><button class="ms-btn primary" onclick="closeModal();toast('Security group created.','success')"><i class="ti ti-check"></i>Create</button>`;
+  } else if(type==='group-members') {
+    mb.innerHTML=`<div class="ms-search" style="margin-bottom:12px"><i class="ti ti-search"></i><input placeholder="Search members…"/></div>
+      <div style="max-height:320px;overflow-y:auto">${USERS.slice(0,8).map(u=>`<div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--ms-gray3)">
+        <div class="u-av" style="background:${u.col.bg};color:${u.col.fg};width:28px;height:28px;font-size:10px">${initials(u.name)}</div>
+        <div style="flex:1"><div style="font-size:13px;font-weight:500">${u.name}</div><div style="font-size:11px;color:var(--ms-gray5);font-family:var(--mono)">${u.upn}</div></div>
+        <button class="ms-btn danger" style="padding:3px 8px;font-size:11px" onclick="toast('${u.name} removed from group','warning')"><i class="ti ti-minus"></i>Remove</button>
+      </div>`).join('')}</div>`;
+    mf.innerHTML=`<button class="ms-btn" onclick="closeModal()">Close</button><button class="ms-btn primary" onclick="closeModal();toast('Add member flow opened','info')"><i class="ti ti-plus"></i>Add member</button>`;
+  } else if(type==='new-policy') {
+    mb.innerHTML=`<div class="fgrp"><label class="flbl">Policy name *</label><input class="finput" placeholder="e.g. Require MFA for Finance apps…"/></div>
+      <div class="fgrp"><label class="flbl">Users and groups</label><select class="fsel" style="width:100%"><option>All users</option><option>Selected groups</option><option>Directory roles</option></select></div>
+      <div class="fgrp"><label class="flbl">Cloud apps or actions</label><select class="fsel" style="width:100%"><option>All cloud apps</option><option>Select apps</option></select></div>
+      <div class="fgrp"><label class="flbl">Grant control</label><select class="fsel" style="width:100%"><option>Require MFA</option><option>Require compliant device</option><option>Require Hybrid Azure AD joined device</option><option>Block access</option></select></div>
+      <div class="fgrp"><label class="flbl">Policy state</label><select class="fsel" style="width:100%"><option>Report-only (recommended for testing)</option><option>On</option><option>Off</option></select></div>`;
+    mf.innerHTML=`<button class="ms-btn" onclick="closeModal()">Cancel</button><button class="ms-btn primary" onclick="closeModal();toast('Conditional Access policy created.','success')"><i class="ti ti-check"></i>Create policy</button>`;
+  } else if(type==='bulk-confirm') {
+    mb.innerHTML=`<div class="callout warn"><i class="ti ti-alert-triangle"></i><div>This will ${action==='disable'?'disable':action==='delete'?'permanently delete':action==='reset'?'reset the password for':action==='mfa'?'require MFA re-registration for':action} ${ids?.length||0} user account(s).</div></div>
+      <div style="font-size:12px;color:var(--ms-gray5)">${(ids||[]).map(id=>USERS.find(u=>u.id===id)?.name||id).join(', ')}</div>`;
+    mf.innerHTML=`<button class="ms-btn" onclick="closeModal()">Cancel</button><button class="ms-btn ${action==='delete'||action==='disable'?'danger':'primary'}" onclick="executeBulk('${action}');closeModal()">${action==='disable'?'Disable users':action==='delete'?'Delete users':action==='reset'?'Reset passwords':'Apply'}</button>`;
+  } else { mb.innerHTML=''; mf.innerHTML=`<button class="ms-btn" onclick="closeModal()">Close</button>`; }
+  document.getElementById('modal-overlay').classList.add('show');
+}
+function closeModal(){ document.getElementById('modal-overlay').classList.remove('show'); }
+function closeMO(e){ if(e.target===document.getElementById('modal-overlay')) closeModal(); }
+function submitPwdReset(id){
+  const u=USERS.find(x=>x.id===id); if(!u) return;
+  u.pwdExpiry='90 days';
+  if(u.status==='locked'){ u.status='active'; u.locked=false; u.failedSignins=0; }
+  addAudit('Reset user password',u.upn,'ti-key','#dde3f2','#2563eb');
+  syncTicketUpdate(id,'resolved','Password reset by admin');
+  closeModal(); if(curUser&&curUser.id===id){ renderDP(); renderDPActions(); } renderUserTable();
+  toast(`Password reset for ${u.name}. Communicate verbally — never via email.`,'success');
+}
+function submitNewUser(){ closeModal(); toast('User account created. Assign licenses and add to groups.','success'); }
+function submitAddGroup(id){
+  const u=USERS.find(x=>x.id===id); if(!u) return;
+  const checked=document.querySelectorAll('[data-grp]:checked');
+  checked.forEach(c=>{ if(!u.groups.includes(c.dataset.grp)) u.groups.push(c.dataset.grp); });
+  addAudit('Add member to group',u.upn+' — '+checked.length+' groups','ti-users','#ede9fe','#7c3aed');
+  closeModal(); if(curUser&&curUser.id===id){ renderDP(); renderDPActions(); }
+  toast(`${u.name} added to ${checked.length} group(s). Propagation may take up to 15 minutes.`,'success');
+}
+function executeBulk(action){
+  selectedUsers.forEach(id=>{
+    const u=USERS.find(x=>x.id===id); if(!u) return;
+    if(action==='disable') u.status='disabled';
+    else if(action==='reset') u.pwdExpiry='90 days';
+  });
+  selectedUsers.clear(); renderUserTable(); renderOverview();
+  toast(`Bulk action complete — ${action} applied.`,'success');
+}
+
+/* ══ SYNC / ITSM ══ */
+function openSync(){
+  const priColors={Critical:'stag-crit',High:'stag-high',Medium:'stag-med',Low:'stag-low'};
+  const body=document.getElementById('sync-body'); if(!body) return;
+  body.innerHTML=`
+    <div style="background:var(--ms-green-light);border:1px solid var(--ms-green-mid);border-radius:4px;padding:10px 13px;display:flex;align-items:center;gap:8px;margin-bottom:16px;font-size:12px;color:var(--ms-green)">
+      <i class="ti ti-check-circle" style="font-size:16px"></i><div><strong>Live connection active</strong><br>Synced with ServiceNow ITSM · ${ITSM_TICKETS.length} tickets loaded</div>
+    </div>
+    <div style="font-size:11px;font-weight:700;color:var(--ms-gray5);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px">Access-Related Tickets requiring AD action</div>
+    ${ITSM_TICKETS.filter(t=>t.adAction&&!t.adAction.includes('No AD')).map(t=>`
+      <div class="sync-ticket" onclick="navigateToUser('${t.user}')">
+        <div class="sync-t-id">${t.id} · ${t.age}</div>
+        <div class="sync-t-title">${t.title}</div>
+        <div class="sync-t-meta">${priTag(t.pri)} ${statusTag(t.status)}</div>
+        <div style="margin-top:6px;font-size:11px;color:var(--ms-blue);font-family:var(--mono);display:flex;align-items:flex-start;gap:5px"><i class="ti ti-arrow-right" style="font-size:12px;margin-top:1px"></i>${t.adAction}</div>
+      </div>`).join('')}
+    <div style="font-size:11px;font-weight:700;color:var(--ms-gray5);text-transform:uppercase;letter-spacing:.08em;margin:14px 0 10px">All open tickets</div>
+    ${ITSM_TICKETS.filter(t=>t.status!=='Resolved').map(t=>`
+      <div class="sync-ticket">
+        <div class="sync-t-id">${t.id} · ${t.user}</div>
+        <div class="sync-t-title">${t.title}</div>
+        <div class="sync-t-meta">${priTag(t.pri)} ${statusTag(t.status)}<span style="font-size:11px;color:var(--ms-gray5)">${t.cat}</span></div>
+      </div>`).join('')}
+    <div style="margin-top:16px;display:flex;gap:8px">
+      <button class="ms-btn primary" style="flex:1" onclick="window.open('index.html','_blank')"><i class="ti ti-external-link"></i>Open ITSM Portal</button>
+      <button class="ms-btn" style="flex:1" onclick="window.open('ad-console.html','_blank')"><i class="ti ti-server"></i>AD Console</button>
+    </div>`;
+  document.getElementById('sync-panel').classList.add('show');
+}
+function closeSync(){ document.getElementById('sync-panel').classList.remove('show'); }
+function navigateToUser(login){
+  const u=USERS.find(x=>x.upn.startsWith(login)||x.upn.includes(login));
+  closeSync();
+  if(u){ nav('users',document.querySelector('[data-view=users]')); setTimeout(()=>openUser(u.id),100); }
+  else{ nav('users',document.querySelector('[data-view=users]')); }
+}
+
+/* ══ LOCAL STORAGE SYNC ══ */
+function saveSyncState(){
+  try{ localStorage.setItem('entra_sync',JSON.stringify({tickets:ITSM_TICKETS,users:USERS.map(u=>({id:u.id,status:u.status,mfa:u.mfa,locked:u.locked})),ts:Date.now()})); } catch(e){}
+}
+function loadSyncState(){
+  try{
+    const raw=localStorage.getItem('entra_sync');
+    if(!raw) return;
+    const data=JSON.parse(raw);
+    if(data.users) data.users.forEach(su=>{ const u=USERS.find(x=>x.id===su.id); if(u){u.status=su.status;u.mfa=su.mfa;u.locked=su.locked;} });
+  } catch(e){}
+}
+function updateSyncTime(){ saveSyncState(); }
+
+/* ══ GLOBAL SEARCH ══ */
+function handleGlobalSearch(q){
+  if(!q||q.length<2) return;
+  const u=USERS.find(x=>x.name.toLowerCase().includes(q.toLowerCase())||x.upn.toLowerCase().includes(q.toLowerCase()));
+  if(u){ nav('users',document.querySelector('[data-view=users]')); setTimeout(()=>openUser(u.id),100); }
+}
+
+</script>
+</body>
+</html>
